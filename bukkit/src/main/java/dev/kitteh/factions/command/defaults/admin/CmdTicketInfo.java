@@ -21,6 +21,7 @@ import org.incendo.cloud.Command;
 import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.minecraft.extras.MinecraftHelp;
+import org.incendo.cloud.parser.standard.StringParser;
 
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
@@ -56,6 +57,7 @@ public class CmdTicketInfo implements Cmd {
                 builder.literal("ticket-info")
                         .commandDescription(Cloudy.desc("Creates requested ticket info"))
                         .permission(builder.commandPermission().and(Cloudy.hasPermission(Permission.DEBUG)))
+                        .optional("ticketid", StringParser.stringParser())
                         .flag(manager.flagBuilder("full"))
                         .handler(this::handle)
         );
@@ -79,6 +81,7 @@ public class CmdTicketInfo implements Cmd {
         private String startup;
         private String exceptions;
         private String mainconf;
+        private String ticketId;
 
         private static class PlayerInfo {
             private static class PermInfo {
@@ -138,6 +141,7 @@ public class CmdTicketInfo implements Cmd {
         info.serverVersion = Bukkit.getVersion();
         info.userName = context.sender().sender().getName();
         info.userUUID = context.sender().fPlayerOrNull() instanceof FPlayer fp ? fp.uniqueId() : null;
+        info.ticketId = context.getOrDefault("ticketid", null);
         try {
             info.num = FactionsPlugin.class.getDeclaredMethods().length;
         } catch (Throwable ignored) {
