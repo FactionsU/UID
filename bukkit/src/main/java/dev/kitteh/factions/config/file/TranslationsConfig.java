@@ -7127,7 +7127,11 @@ public class TranslationsConfig {
 
         private UpgradeDetail powerLossReduction = new UpgradeDetail("<titling>Power Loss Reduction", "<titling>Lose less power when members die", "<titling>-<percent>% power lost on death");
 
-        private UpgradeDetail powerMax = new UpgradeDetail("<titling>Maximum Power Limit Increase", "<titling>Increases the maximum limit on faction power", "<titling>+<increase> power");
+        private UpgradeDetail powerBoost = new UpgradeDetail("<titling>Power Boost", "<titling>Boosts faction power permanently", "<titling>+<increase> power");
+
+        private UpgradeDetail powerMax = new UpgradeDetail("<titling>Maximum Power Limit Increase", "<titling>Increases the maximum power cap", "<titling>+<increase> power");
+
+        private UpgradeDetail powerMaxBoost = new UpgradeDetail("<titling>Maximum Power Boost", "<titling>Increases faction maximum power, regardless of member count", "<titling>+<increase> max power");
 
         private UpgradeDetail powerRegen = new UpgradeDetail("<titling>Power Regeneration Boost", "<titling>Members regain power more quickly", "<titling>+<percent>% power regeneration");
 
@@ -7183,8 +7187,16 @@ public class TranslationsConfig {
             return this.maxMembers;
         }
 
+        public UpgradeDetail powerBoost() {
+            return this.powerBoost;
+        }
+
         public UpgradeDetail powerMax() {
             return this.powerMax;
+        }
+
+        public UpgradeDetail powerMaxBoost() {
+            return this.powerMaxBoost;
         }
 
         public UpgradeDetail redstoneAntiFlood() {

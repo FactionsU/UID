@@ -1079,16 +1079,7 @@ public abstract class MemoryFaction implements Faction {
         for (FPlayer fplayer : fplayers) {
             ret += fplayer.power();
         }
-        double confMax = Confs.main().factions().landRaidControl().power().getFactionMax();
-        if (confMax > 0) {
-            double limit = confMax;
-            int lvl = this.upgradeLevel(Upgrades.POWER_MAX);
-            if (lvl > 0) {
-                limit += Universe.universe().upgradeSettings(Upgrades.POWER_MAX).valueAt(Upgrades.Variables.POSITIVE_INCREASE, lvl).doubleValue();
-            }
-            ret = Math.min(ret, limit);
-        }
-        return ret + this.powerBoost;
+        return this.capPower(ret) + this.powerBoost + this.upgradeBoost(Upgrades.POWER_BOOST);
     }
 
     @Override
@@ -1101,16 +1092,23 @@ public abstract class MemoryFaction implements Faction {
         for (FPlayer fplayer : fplayers) {
             ret += fplayer.powerMax();
         }
+        return this.capPower(ret) + this.powerBoost + this.upgradeBoost(Upgrades.POWER_BOOST) + this.upgradeBoost(Upgrades.POWER_MAX_BOOST);
+    }
+
+    private double capPower(double power) {
         double confMax = Confs.main().factions().landRaidControl().power().getFactionMax();
         if (confMax > 0) {
-            double limit = confMax;
-            int lvl = this.upgradeLevel(Upgrades.POWER_MAX);
-            if (lvl > 0) {
-                limit += Universe.universe().upgradeSettings(Upgrades.POWER_MAX).valueAt(Upgrades.Variables.POSITIVE_INCREASE, lvl).doubleValue();
-            }
-            ret = Math.min(ret, limit);
+            return Math.min(power, confMax + this.upgradeBoost(Upgrades.POWER_MAX));
         }
-        return ret + this.powerBoost;
+        return power;
+    }
+
+    private double upgradeBoost(Upgrade upgrade) {
+        int lvl = this.upgradeLevel(upgrade);
+        if (lvl > 0) {
+            return Universe.universe().upgradeSettings(upgrade).valueAt(Upgrades.Variables.POSITIVE_INCREASE, lvl).doubleValue();
+        }
+        return 0;
     }
 
     @Override

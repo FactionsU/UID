@@ -66,7 +66,13 @@ public final class Upgrades {
     @ApiStatus.AvailableSince("4.6.0")
     public static final Upgrade NO_HUNGER = new Upgrade.SimpleImpl("no_hunger", TranslationsConfig.Upgrades::noHunger, 1, Set.of());
 
+    @ApiStatus.AvailableSince("4.7.3")
+    public static final Upgrade POWER_BOOST = new Upgrade.SimpleImpl("power_boost", TranslationsConfig.Upgrades::powerBoost, Integer.MAX_VALUE, Set.of(Variables.POSITIVE_INCREASE));
+
     public static final Upgrade POWER_MAX = new Upgrade.SimpleImpl("power_max", TranslationsConfig.Upgrades::powerMax, Integer.MAX_VALUE, Set.of(Variables.POSITIVE_INCREASE));
+
+    @ApiStatus.AvailableSince("4.7.3")
+    public static final Upgrade POWER_MAX_BOOST = new Upgrade.SimpleImpl("power_max_boost", TranslationsConfig.Upgrades::powerMaxBoost, Integer.MAX_VALUE, Set.of(Variables.POSITIVE_INCREASE));
 
     @ApiStatus.AvailableSince("4.6.0")
     public static final Upgrade POWER_LOSS_REDUCTION = new Upgrade.SimpleImpl("power_loss_reduction", TranslationsConfig.Upgrades::powerLossReduction, Integer.MAX_VALUE, Set.of(Variables.PERCENT));
@@ -295,11 +301,29 @@ public final class Upgrades {
                     LeveledValueProvider.LevelMap.of(BigDecimal.valueOf(250000))
             ),
             new UpgradeSettings(
+                    Upgrades.POWER_BOOST,
+                    Map.of(
+                            Variables.POSITIVE_INCREASE, LeveledValueProvider.Equation.of("level * 5")
+                    ),
+                    5,
+                    0,
+                    LeveledValueProvider.Equation.of("150000 * (level * level)")
+            ),
+            new UpgradeSettings(
                     Upgrades.POWER_MAX,
                     Map.of(
                             Variables.POSITIVE_INCREASE, LeveledValueProvider.Equation.of("level * 5")
                     ),
                     10,
+                    0,
+                    LeveledValueProvider.Equation.of("100000 * (level * level)")
+            ),
+            new UpgradeSettings(
+                    Upgrades.POWER_MAX_BOOST,
+                    Map.of(
+                            Variables.POSITIVE_INCREASE, LeveledValueProvider.Equation.of("level * 5")
+                    ),
+                    5,
                     0,
                     LeveledValueProvider.Equation.of("100000 * (level * level)")
             ),
