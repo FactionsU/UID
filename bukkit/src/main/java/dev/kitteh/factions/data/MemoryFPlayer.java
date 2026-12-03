@@ -1294,7 +1294,7 @@ public abstract class MemoryFPlayer implements FPlayer {
 
         if (notify) {
             sendRichMessage(Confs.tl().commands().fly().getChange(),
-                    Placeholder.unparsed("state", fly ? "enabled" : "disabled"));
+                    Placeholder.unparsed("state", Confs.tl().commands().generic().state(fly)));
         }
 
         // If leaving fly mode, don't let them take fall damage for x seconds.

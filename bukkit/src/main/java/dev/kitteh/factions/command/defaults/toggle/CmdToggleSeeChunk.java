@@ -31,6 +31,6 @@ public class CmdToggleSeeChunk implements Cmd {
 
         boolean toggle = !sender.seeChunk();
         sender.seeChunk(toggle);
-        sender.sendRichMessage(tl.getToggle(), Placeholder.unparsed("state", toggle ? "enabled" : "disabled"));
+        sender.sendRichMessage(tl.getToggle(), Placeholder.unparsed("state", Confs.tl().commands().generic().state(toggle)));
     }
 }

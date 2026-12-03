@@ -48,7 +48,7 @@ public class CmdSetBoom implements Cmd {
 
         faction.peacefulExplosionsEnabled(context.getOrDefault("state", !faction.peacefulExplosionsEnabled()));
 
-        String state = faction.peacefulExplosionsEnabled() ? "enabled" : "disabled";
+        String state = Confs.tl().commands().generic().state(faction.peacefulExplosionsEnabled());
         faction.sendRichMessage(tl.getEnabled(), FPlayerResolver.of("player", sender), Placeholder.unparsed("state", state));
     }
 }

@@ -30,7 +30,7 @@ public class CmdToggleLogins implements Cmd {
         FPlayer sender = ((Sender.Player) context.sender()).fPlayer();
 
         boolean monitor = sender.monitorJoins();
-        sender.sendRichMessage(tl.getToggle(), Placeholder.unparsed("state", String.valueOf(!monitor)));
+        sender.sendRichMessage(tl.getToggle(), Placeholder.unparsed("state", Confs.tl().commands().generic().state(!monitor)));
         sender.monitorJoins(!monitor);
     }
 }
