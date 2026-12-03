@@ -348,6 +348,9 @@ public class TranslationsConfig {
             @Comment("Supports <input>")
             private String noPlayerFound = "<deny>No player found for input '<input>'.";
             private String warmupCancelled = "<deny>You have cancelled your pending action!";
+            @Comment("The <state> of on/off messages such as flight, auto flight, flight trails, seechunk, login notifications and boom")
+            private String enabled = "enabled";
+            private String disabled = "disabled";
 
             public static class CommandDeny {
                 @Comment("Supports <command>")
@@ -402,6 +405,10 @@ public class TranslationsConfig {
 
             public String getWarmupCancelled() {
                 return warmupCancelled;
+            }
+
+            public String state(boolean on) {
+                return on ? enabled : disabled;
             }
 
             public String getNoFactionFound() {

@@ -56,13 +56,13 @@ public class CmdFly implements Cmd {
         boolean unhandled = true;
         if (context.flags().hasFlag("auto")) {
             sender.autoFlying(!sender.autoFlying());
-            sender.sendRichMessage(tl.getAuto(), Placeholder.unparsed("state", sender.autoFlying() ? "enabled" : "disabled"));
+            sender.sendRichMessage(tl.getAuto(), Placeholder.unparsed("state", Confs.tl().commands().generic().state(sender.autoFlying())));
             toggleFlight(sender, sender.autoFlying(), false);
             unhandled = false;
         }
         if (context.flags().get("trail") instanceof Boolean bool) {
             sender.flyTrail(bool);
-            sender.sendRichMessage(tl.getTrailsChange(), Placeholder.unparsed("state", bool ? "enabled" : "disabled"));
+            sender.sendRichMessage(tl.getTrailsChange(), Placeholder.unparsed("state", Confs.tl().commands().generic().state(bool)));
             unhandled = false;
         }
         if (context.flags().get("particle") instanceof String effectName) {

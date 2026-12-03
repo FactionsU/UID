@@ -65,7 +65,7 @@ public class FlightUtil {
                         if (pilot.autoFlying()) {
                             pilot.autoFlying(false);
                             pilot.sendRichMessage(Confs.tl().commands().fly().getAuto(),
-                                    Placeholder.unparsed("state", "disabled"));
+                                    Placeholder.unparsed("state", Confs.tl().commands().generic().state(false)));
                         }
                     }
                 }

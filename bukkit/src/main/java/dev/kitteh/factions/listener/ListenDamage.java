@@ -234,7 +234,7 @@ public class ListenDamage implements Listener {
             fPlayer.sendRichMessage(flyTl.getDamage());
             if (fPlayer.autoFlying()) {
                 fPlayer.autoFlying(false);
-                fPlayer.sendRichMessage(flyTl.getAuto(), Placeholder.unparsed("state", "disabled"));
+                fPlayer.sendRichMessage(flyTl.getAuto(), Placeholder.unparsed("state", Confs.tl().commands().generic().state(false)));
             }
         }
     }
