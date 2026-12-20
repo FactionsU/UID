@@ -182,6 +182,7 @@ public abstract class MemoryFPlayer implements FPlayer {
         ((MemoryFaction) oldFaction).removeMember(this);
         ((MemoryFaction) faction).addMember(this);
         this.factionId = faction.id();
+        this.clampPowerToMax();
     }
 
     @Override
@@ -423,6 +424,7 @@ public abstract class MemoryFPlayer implements FPlayer {
         }
 
         this.factionId = Factions.ID_WILDERNESS; // The default neutral faction
+        this.clampPowerToMax();
         this.role = Role.NORMAL;
         this.duesDebt = 0; // World's best debt forgiveness system
         this.missedDuesDates.clear();
@@ -631,7 +633,16 @@ public abstract class MemoryFPlayer implements FPlayer {
 
     @Override
     public double powerMax() {
-        return Confs.main().factions().landRaidControl().power().getPlayerMax() + this.powerBoost;
+        double max = Confs.main().factions().landRaidControl().power().getPlayerMax() + this.powerBoost;
+        if (this.hasFaction()) {
+            max += ((MemoryFaction) this.faction()).memberPowerMaxBoost();
+        }
+        return max;
+    }
+
+    /// Drops any power above the max, such as when no longer receiving a faction's max power upgrade.
+    private void clampPowerToMax() {
+        this.power = Math.min(this.power, this.powerMax());
     }
 
     @Override

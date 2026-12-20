@@ -321,7 +321,7 @@ public final class Upgrades {
             new UpgradeSettings(
                     Upgrades.POWER_MAX_BOOST,
                     Map.of(
-                            Variables.POSITIVE_INCREASE, LeveledValueProvider.Equation.of("level * 5")
+                            Variables.POSITIVE_INCREASE, LeveledValueProvider.Equation.of("level * 1")
                     ),
                     5,
                     0,

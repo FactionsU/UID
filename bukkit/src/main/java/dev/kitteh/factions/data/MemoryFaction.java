@@ -423,6 +423,7 @@ public abstract class MemoryFaction implements Faction {
     protected transient Set<FPlayer> fplayers = new HashSet<>();
     protected transient @Nullable OfflinePlayer offlinePlayer;
     private transient boolean removed = false;
+    private transient volatile @Nullable MemberPowerMaxBoost memberPowerMaxBoost;
 
     @SuppressWarnings("ConstantValue")
     public void cleanupDeserialization() {
@@ -1092,7 +1093,7 @@ public abstract class MemoryFaction implements Faction {
         for (FPlayer fplayer : fplayers) {
             ret += fplayer.powerMax();
         }
-        return this.capPower(ret) + this.powerBoost + this.upgradeBoost(Upgrades.POWER_BOOST) + this.upgradeBoost(Upgrades.POWER_MAX_BOOST);
+        return this.capPower(ret) + this.powerBoost + this.upgradeBoost(Upgrades.POWER_BOOST);
     }
 
     private double capPower(double power) {
@@ -1101,6 +1102,27 @@ public abstract class MemoryFaction implements Faction {
             return Math.min(power, confMax + this.upgradeBoost(Upgrades.POWER_MAX));
         }
         return power;
+    }
+
+    /// Gets how much the max power boost upgrade adds to each member's own max power.
+    /// Cached because this is needed for every member each time power is calculated.
+    ///
+    /// @return boost per member
+    double memberPowerMaxBoost() {
+        int lvl = this.upgradeLevel(Upgrades.POWER_MAX_BOOST);
+        if (lvl < 1) {
+            return 0;
+        }
+        UpgradeSettings settings = Universe.universe().upgradeSettings(Upgrades.POWER_MAX_BOOST);
+        MemberPowerMaxBoost cached = this.memberPowerMaxBoost;
+        if (cached == null || cached.settings != settings || cached.level != lvl) {
+            cached = new MemberPowerMaxBoost(settings, lvl, settings.valueAt(Upgrades.Variables.POSITIVE_INCREASE, lvl).doubleValue());
+            this.memberPowerMaxBoost = cached;
+        }
+        return cached.value;
+    }
+
+    private record MemberPowerMaxBoost(UpgradeSettings settings, int level, double value) {
     }
 
     private double upgradeBoost(Upgrade upgrade) {

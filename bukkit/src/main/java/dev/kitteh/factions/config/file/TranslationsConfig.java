@@ -7131,7 +7131,7 @@ public class TranslationsConfig {
 
         private UpgradeDetail powerMax = new UpgradeDetail("<titling>Maximum Power Limit Increase", "<titling>Increases the maximum power cap", "<titling>+<increase> power");
 
-        private UpgradeDetail powerMaxBoost = new UpgradeDetail("<titling>Maximum Power Boost", "<titling>Increases faction maximum power, regardless of member count", "<titling>+<increase> max power");
+        private UpgradeDetail powerMaxBoost = new UpgradeDetail("<titling>Maximum Power Boost", "<titling>Raises the maximum power of each member", "<titling>+<increase> max power per member");
 
         private UpgradeDetail powerRegen = new UpgradeDetail("<titling>Power Regeneration Boost", "<titling>Members regain power more quickly", "<titling>+<percent>% power regeneration");
 
