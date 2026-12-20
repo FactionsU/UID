@@ -57,8 +57,8 @@ public class CmdTicketInfo implements Cmd {
                 builder.literal("ticket-info")
                         .commandDescription(Cloudy.desc("Creates requested ticket info"))
                         .permission(builder.commandPermission().and(Cloudy.hasPermission(Permission.DEBUG)))
-                        .optional("ticketid", StringParser.stringParser())
                         .flag(manager.flagBuilder("full"))
+                        .flag(manager.flagBuilder("ticket").withComponent(StringParser.stringParser()))
                         .handler(this::handle)
         );
     }
@@ -141,7 +141,7 @@ public class CmdTicketInfo implements Cmd {
         info.serverVersion = Bukkit.getVersion();
         info.userName = context.sender().sender().getName();
         info.userUUID = context.sender().fPlayerOrNull() instanceof FPlayer fp ? fp.uniqueId() : null;
-        info.ticketId = context.getOrDefault("ticketid", null);
+        info.ticketId = context.flags().get("ticket");
         try {
             info.num = FactionsPlugin.class.getDeclaredMethods().length;
         } catch (Throwable ignored) {
