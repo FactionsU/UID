@@ -1072,13 +1072,23 @@ public abstract class MemoryFaction implements Faction {
 
     @Override
     public double powerExact() {
+        if (this.permanentPower == null) {
+            this.fplayers.forEach(FPlayer::updatePower);
+        }
+        return this.storedPowerExact();
+    }
+
+    /// Gets power without first updating each member's power.
+    ///
+    /// @return power as of each member's last update
+    double storedPowerExact() {
         if (this.permanentPower != null) {
             return this.permanentPower;
         }
 
         double ret = 0;
         for (FPlayer fplayer : fplayers) {
-            ret += fplayer.power();
+            ret += ((MemoryFPlayer) fplayer).power;
         }
         return this.capPower(ret) + this.powerBoost + this.upgradeBoost(Upgrades.POWER_BOOST);
     }

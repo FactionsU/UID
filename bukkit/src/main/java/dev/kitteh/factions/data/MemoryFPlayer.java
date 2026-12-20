@@ -618,14 +618,15 @@ public abstract class MemoryFPlayer implements FPlayer {
 
     @Override
     public void alterPower(double delta) {
-        int start = (int) Math.round(this.power);
+        MemoryFaction faction = (MemoryFaction) this.faction();
+        int start = (int) Math.round(faction.storedPowerExact());
         this.power += delta;
         if (this.power > this.powerMax()) {
             this.power = this.powerMax();
         } else if (this.power < this.powerMin()) {
             this.power = this.powerMin();
         }
-        int end = (int) Math.round(this.power);
+        int end = (int) Math.round(faction.storedPowerExact());
         if (this.hasFaction() && end != start && FactionsPlugin.instance().landRaidControl() instanceof PowerControl) {
             ((PowerControl) FactionsPlugin.instance().landRaidControl()).onPowerChange(this.faction(), start, end);
         }
