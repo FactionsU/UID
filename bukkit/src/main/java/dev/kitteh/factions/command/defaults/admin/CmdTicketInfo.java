@@ -215,6 +215,16 @@ public class CmdTicketInfo implements Cmd {
                     try (OutputStream os = connection.getOutputStream()) {
                         os.write(bytes, 0, bytes.length);
                     }
+                    int responseCode = connection.getResponseCode();
+                    if (responseCode >= 400) {
+                        String errorBody = "";
+                        try (InputStream errorStream = connection.getErrorStream()) {
+                            if (errorStream != null) {
+                                errorBody = new String(errorStream.readAllBytes(), StandardCharsets.UTF_8);
+                            }
+                        }
+                        throw new IOException("Received HTTP " + responseCode + " from " + url + " with " + (errorBody.isBlank() ? "no response body" : "response: " + errorBody));
+                    }
                     StringBuilder content = new StringBuilder();
                     try (
                             InputStream stream = connection.getInputStream();
@@ -243,7 +253,7 @@ public class CmdTicketInfo implements Cmd {
                         }
                     }.runTask(AbstractFactionsPlugin.instance());
                 } catch (Exception e) {
-                    AbstractFactionsPlugin.instance().getLogger().log(Level.SEVERE, "Failed to execute ticketinfo command", e);
+                    AbstractFactionsPlugin.instance().getLogger().log(Level.SEVERE, "Failed to execute ticket info command", e);
                     new BukkitRunnable() {
                         @Override
                         public void run() {
