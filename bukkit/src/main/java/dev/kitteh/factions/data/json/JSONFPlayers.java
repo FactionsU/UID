@@ -43,7 +43,8 @@ public final class JSONFPlayers extends MemoryFPlayers {
             }
         }
 
-        JsonSaver.write(playersPath, () -> AbstractFactionsPlugin.instance().gson().toJson(entitiesThatShouldBeSaved), sync);
+        String json = AbstractFactionsPlugin.instance().gson().toJson(entitiesThatShouldBeSaved);
+        JsonSaver.write(playersPath, () -> json, sync);
     }
 
     @Override
