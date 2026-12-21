@@ -216,12 +216,12 @@ public abstract class MemoryFaction implements Faction {
 
         @Override
         public Component greeting() {
+            if (this.greeting == null) {
+                // Not cached, as the main zone's greeting can change.
+                return this.id == 0 ? Component.empty() : this.faction.zones.main.greeting();
+            }
             if (this.greetingComponent == null) {
-                if (this.greeting == null) {
-                    this.greetingComponent = this.id == 0 ? Component.text("") : this.faction.zones.main.greeting();
-                } else {
-                    this.greetingComponent = Mini.parseLimited(this.greeting, Placeholder.unparsed("tag", this.faction.tag));
-                }
+                this.greetingComponent = Mini.parseLimited(this.greeting, Placeholder.unparsed("tag", this.faction.tag));
             }
             return this.greetingComponent;
         }
