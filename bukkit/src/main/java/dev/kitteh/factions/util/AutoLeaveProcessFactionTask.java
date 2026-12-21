@@ -1,6 +1,7 @@
 package dev.kitteh.factions.util;
 
 import dev.kitteh.factions.FPlayer;
+import dev.kitteh.factions.FPlayers;
 import dev.kitteh.factions.Faction;
 import dev.kitteh.factions.Factions;
 import dev.kitteh.factions.config.file.MainConfig;
@@ -26,8 +27,10 @@ public class AutoLeaveProcessFactionTask extends AutoLeaveTask.AutoLeaveProcesso
 
         if (faction.isWilderness()) {
             if (conf.factions().other().isAutoLeaveDeleteFPlayerData()) {
-                for (FPlayer fplayer : faction.members()) {
-                    if (!fplayer.isOnline() && now - fplayer.lastLogin() > toleranceMillis) {
+                // Wilderness never tracks members, so find the factionless players directly.
+                // all() is a copy, so erasing while iterating is safe.
+                for (FPlayer fplayer : FPlayers.fPlayers().all()) {
+                    if (!fplayer.hasFaction() && !fplayer.isOnline() && now - fplayer.lastLogin() > toleranceMillis) {
                         // Check if they should be exempt from this.
                         if (fplayer.autoLeaveExempt()) {
                             AbstractFactionsPlugin.instance().debug(Level.INFO, fplayer.name() + " was going to be auto-removed but was set not to.");
