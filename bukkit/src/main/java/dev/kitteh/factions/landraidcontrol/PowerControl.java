@@ -8,6 +8,7 @@ import dev.kitteh.factions.Faction;
 import dev.kitteh.factions.Universe;
 import dev.kitteh.factions.config.Confs;
 import dev.kitteh.factions.config.file.MainConfig;
+import dev.kitteh.factions.data.MemoryFPlayer;
 import dev.kitteh.factions.event.PowerLossEvent;
 import dev.kitteh.factions.permissible.Relation;
 import dev.kitteh.factions.plugin.AbstractFactionsPlugin;
@@ -100,7 +101,7 @@ public final class PowerControl implements LandRaidControl {
 
     @Override
     public void onJoin(FPlayer player) {
-        player.losePowerFromBeingOffline();
+        ((MemoryFPlayer) player).updatePowerAfterOffline(); // Offline loss and, if enabled, offline regen
     }
 
     @Override

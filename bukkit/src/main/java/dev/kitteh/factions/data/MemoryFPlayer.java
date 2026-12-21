@@ -641,16 +641,17 @@ public abstract class MemoryFPlayer implements FPlayer {
     @Override
     public void alterPower(double delta) {
         MemoryFaction faction = (MemoryFaction) this.faction();
-        int start = (int) Math.round(faction.storedPowerExact());
+        // Summing faction power loops over every member, so only do it when a change could be announced.
+        boolean check = faction.checksMemberPowerChanges();
+        int start = check ? (int) Math.round(faction.storedPowerExact()) : 0;
         this.power += delta;
         if (this.power > this.powerMax()) {
             this.power = this.powerMax();
         } else if (this.power < this.powerMin()) {
             this.power = this.powerMin();
         }
-        int end = (int) Math.round(faction.storedPowerExact());
-        if (this.hasFaction() && end != start && FactionsPlugin.instance().landRaidControl() instanceof PowerControl) {
-            ((PowerControl) FactionsPlugin.instance().landRaidControl()).onPowerChange(this.faction(), start, end);
+        if (check) {
+            faction.onPowerChange(start, (int) Math.round(faction.storedPowerExact()));
         }
     }
 
@@ -675,17 +676,27 @@ public abstract class MemoryFPlayer implements FPlayer {
 
     @Override
     public void updatePower() {
-        long lastUpdate = this.lastPowerUpdateTime;
-        if (!this.isOnline()) {
-            losePowerFromBeingOffline();
+        this.updatePower(!this.isOnline());
+    }
+
+    /// Settles power for the time spent offline: offline loss, plus offline regen if enabled.
+    /// Call on login, when the player already counts as online.
+    public void updatePowerAfterOffline() {
+        this.updatePower(true);
+    }
+
+    private void updatePower(boolean offline) {
+        long now = System.currentTimeMillis();
+        long millisPassed = now - this.lastPowerUpdateTime;
+        if (millisPassed < 500) { // Don't need to update every single call!
+            return; // Leave the timestamp alone so the skipped interval is still credited next time.
+        }
+        this.clampPowerToMax();
+        if (offline) {
+            this.losePowerFromBeingOffline(now);
             if (!Confs.main().factions().landRaidControl().power().isRegenOffline()) {
                 return;
             }
-        }
-        long now = System.currentTimeMillis();
-        long millisPassed = now - lastUpdate;
-        if (millisPassed < 500) { // Don't need to update every single call!
-            return;
         }
         this.lastPowerUpdateTime = now;
 
@@ -714,7 +725,10 @@ public abstract class MemoryFPlayer implements FPlayer {
 
     @Override
     public void losePowerFromBeingOffline() {
-        long now = System.currentTimeMillis();
+        this.losePowerFromBeingOffline(System.currentTimeMillis());
+    }
+
+    private void losePowerFromBeingOffline(long now) {
         if (Confs.main().factions().landRaidControl().power().getOfflineLossPerDay() > 0.0 && this.power > Confs.main().factions().landRaidControl().power().getOfflineLossLimit()) {
             long millisPassed = now - this.lastPowerUpdateTime;
 

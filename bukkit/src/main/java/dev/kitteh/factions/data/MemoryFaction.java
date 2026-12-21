@@ -24,6 +24,7 @@ import dev.kitteh.factions.permissible.PermissibleActions;
 import dev.kitteh.factions.permissible.Relation;
 import dev.kitteh.factions.permissible.Role;
 import dev.kitteh.factions.permissible.Selectable;
+import dev.kitteh.factions.landraidcontrol.PowerControl;
 import dev.kitteh.factions.plugin.AbstractFactionsPlugin;
 import dev.kitteh.factions.plugin.Instances;
 import dev.kitteh.factions.tagresolver.FactionResolver;
@@ -423,6 +424,7 @@ public abstract class MemoryFaction implements Faction {
     protected transient Set<FPlayer> fplayers = new HashSet<>();
     protected transient @Nullable OfflinePlayer offlinePlayer;
     private transient boolean removed = false;
+    private transient boolean updatingMemberPower = false;
     private transient volatile @Nullable MemberPowerMaxBoost memberPowerMaxBoost;
 
     @SuppressWarnings("ConstantValue")
@@ -1072,10 +1074,32 @@ public abstract class MemoryFaction implements Faction {
 
     @Override
     public double powerExact() {
-        if (this.permanentPower == null) {
-            this.fplayers.forEach(FPlayer::updatePower);
+        if (this.permanentPower == null && !this.updatingMemberPower) {
+            // Update members as one batch, then check for a raidability change once instead of once per member.
+            int start = (int) Math.round(this.storedPowerExact());
+            this.updatingMemberPower = true;
+            try {
+                this.fplayers.forEach(FPlayer::updatePower);
+            } finally {
+                this.updatingMemberPower = false;
+            }
+            this.onPowerChange(start, (int) Math.round(this.storedPowerExact()));
         }
         return this.storedPowerExact();
+    }
+
+    /// Gets if member power changes should be checked for a raidability change as they happen.
+    /// False during a faction-wide update in [#powerExact()], which checks once at the end.
+    ///
+    /// @return true if each change should be checked
+    boolean checksMemberPowerChanges() {
+        return !this.updatingMemberPower && this.isNormal() && FactionsPlugin.instance().landRaidControl() instanceof PowerControl;
+    }
+
+    void onPowerChange(int start, int end) {
+        if (start != end && FactionsPlugin.instance().landRaidControl() instanceof PowerControl powerControl) {
+            powerControl.onPowerChange(this, start, end);
+        }
     }
 
     /// Gets power without first updating each member's power.
@@ -1088,7 +1112,8 @@ public abstract class MemoryFaction implements Faction {
 
         double ret = 0;
         for (FPlayer fplayer : fplayers) {
-            ret += ((MemoryFPlayer) fplayer).power;
+            // Capped at the member's max, which may have dropped since their power was last updated.
+            ret += Math.min(((MemoryFPlayer) fplayer).power, fplayer.powerMax());
         }
         return this.capPower(ret) + this.powerBoost + this.upgradeBoost(Upgrades.POWER_BOOST);
     }
