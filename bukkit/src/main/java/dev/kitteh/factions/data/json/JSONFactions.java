@@ -1,6 +1,7 @@
 package dev.kitteh.factions.data.json;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
 import dev.kitteh.factions.Faction;
 import dev.kitteh.factions.data.MemoryFaction;
@@ -112,16 +113,31 @@ public final class JSONFactions extends MemoryFactions {
             }
             return new ArrayList<>(data.values());
         } else {
-            String nextIdData = "";
-            try {
-                nextIdData = Files.readString(this.nextIdPath);
-            } catch (IOException ignored) {
-            }
-            NextId next = AbstractFactionsPlugin.instance().gson().fromJson(nextIdData, NextId.class);
-            this.nextId = next.next();
+            this.loadNextId();
             return AbstractFactionsPlugin.instance().gson().fromJson(content, new TypeToken<List<JSONFaction>>() {
             }.getType());
         }
+    }
+
+    private void loadNextId() {
+        String problem;
+        Exception cause = null;
+        if (!Files.exists(this.nextIdPath)) {
+            problem = "is missing";
+        } else {
+            try {
+                NextId next = AbstractFactionsPlugin.instance().gson().fromJson(Files.readString(this.nextIdPath), NextId.class);
+                if (next != null && next.next() > 0) {
+                    this.nextId = next.next();
+                    return;
+                }
+                problem = "is empty or invalid";
+            } catch (IOException | JsonParseException e) {
+                problem = "could not be read";
+                cause = e;
+            }
+        }
+        AbstractFactionsPlugin.instance().getLogger().log(Level.WARNING, "File " + this.nextIdPath + " " + problem + ". Recalculating the next faction id from existing factions. IDs of deleted factions may be reused.", cause);
     }
 
     public int getNextId() {
