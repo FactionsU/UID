@@ -823,20 +823,25 @@ public abstract class MemoryFPlayer implements FPlayer {
             return;
         }
 
-        // Am I the last one in the faction?
-        if (myFaction.members().size() == 1) {
-            // Transfer all money
-            if (Econ.shouldBeUsedWithBanks()) {
-                if (!perm || Confs.main().economy().isBankPermanentFactionSendBalanceToLastLeaver()) {
-                    //Give all the faction's money to the disbander
-                    double amount = Econ.getBalance(myFaction);
-                    Econ.transferMoney(this, myFaction, this, amount, false);
-
-                    if (amount > 0.0) {
-                        String amountString = Econ.moneyString(amount);
+        // Am I the last one in the faction? Transfer all money, or at least try to.
+        if (myFaction.members().size() == 1 && Econ.shouldBeUsedWithBanks() && (!perm || Confs.main().economy().isBankPermanentFactionSendBalanceToLastLeaver())) {
+            double amount = Econ.getBalance(myFaction);
+            if (amount > 0.0) {
+                String amountString = Econ.moneyString(amount);
+                // Faction as invoker, so the last member gets the bank regardless of ECONOMY access, except permanent.
+                Participator invoker = perm ? this : myFaction;
+                if (Econ.transferMoney(invoker, myFaction, this, amount, false)) {
+                    if (perm) {
+                        this.sendRichMessage(Confs.tl().commands().leave().getEconHoldingsPermanent(), Placeholder.unparsed("amount", amountString));
+                        AbstractFactionsPlugin.instance().log(this.name() + " has been given bank holdings of " + amountString + " from being the last to leave permanent faction " + myFaction.tag() + ".");
+                    } else {
                         this.sendRichMessage(Confs.tl().commands().disband().getEconHoldings(), Placeholder.unparsed("amount", amountString));
                         AbstractFactionsPlugin.instance().log(this.name() + " has been given bank holdings of " + amountString + " from disbanding " + myFaction.tag() + ".");
                     }
+                } else if (!perm) {
+                    // The money is lost. A permanent faction keeps it.
+                    this.sendRichMessage(Confs.tl().commands().disband().getEconTransferFailed(), Placeholder.unparsed("amount", amountString));
+                    AbstractFactionsPlugin.instance().getLogger().warning("Failed to give " + this.name() + " bank holdings of " + amountString + " from disbanding " + myFaction.tag() + " (" + myFaction.id() + "). The money was lost.");
                 }
             }
         }

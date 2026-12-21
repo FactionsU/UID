@@ -1777,6 +1777,8 @@ public class TranslationsConfig {
             private String broadcastConsoleNotYours = "<info><faction> was disbanded.";
             @Comment("Supports <amount>")
             private String econHoldings = "<info>You have been given the disbanded faction's bank, totaling <focus><amount></focus>.";
+            @Comment("Supports <amount>")
+            private String econTransferFailed = "<deny>Could not transfer the faction's bank of <denyfocus><amount></denyfocus> to you.";
 
             public String getDeniedSpecial() {
                 return deniedSpecial;
@@ -1808,6 +1810,10 @@ public class TranslationsConfig {
 
             public String getEconHoldings() {
                 return econHoldings;
+            }
+
+            public String getEconTransferFailed() {
+                return econTransferFailed;
             }
         }
 
@@ -4628,6 +4634,8 @@ public class TranslationsConfig {
             private String leftNotice = "<info><player> left <faction>.";
             @Comment("Supports <faction>")
             private String disbanded = "<info><faction> was disbanded.";
+            @Comment("Sent to the last member leaving a permanent faction. Supports <amount>")
+            private String econHoldingsPermanent = "<info>As the last member to leave, you have been given the faction's bank, totaling <focus><amount></focus>.";
 
             public String getNegativePower() {
                 return negativePower;
@@ -4643,6 +4651,10 @@ public class TranslationsConfig {
 
             public String getDisbanded() {
                 return disbanded;
+            }
+
+            public String getEconHoldingsPermanent() {
+                return econHoldingsPermanent;
             }
         }
 

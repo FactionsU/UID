@@ -83,6 +83,20 @@ public class CmdDisband implements Cmd {
             return;
         }
 
+        // Give all the faction's money to the disbander. The disband goes ahead even if this fails.
+        // The faction is the invoker: disband authority covers its bank, even without ECONOMY access.
+        double amount = Econ.shouldBeUsedWithBanks() ? Econ.getBalance(faction) : 0;
+        if (amount > 0.0) {
+            String amountString = Econ.moneyString(amount);
+            if (Econ.transferMoney(faction, faction, sender, amount, false)) {
+                sender.sendRichMessage(tl.getEconHoldings(), Placeholder.unparsed("amount", amountString));
+                AbstractFactionsPlugin.instance().log(sender.name() + " has been given bank holdings of " + amountString + " from disbanding " + faction.tag() + ".");
+            } else {
+                sender.sendRichMessage(tl.getEconTransferFailed(), Placeholder.unparsed("amount", amountString));
+                AbstractFactionsPlugin.instance().getLogger().warning("Failed to give " + sender.name() + " bank holdings of " + amountString + " from disbanding " + faction.tag() + " (" + faction.id() + "). The money was lost.");
+            }
+        }
+
         // Send FPlayerLeaveEvent for each player in the faction
         for (FPlayer fplayer : faction.members()) {
             Bukkit.getServer().getPluginManager().callEvent(new FPlayerLeaveEvent(fplayer, faction, FPlayerLeaveEvent.Reason.DISBAND));
@@ -95,18 +109,6 @@ public class CmdDisband implements Cmd {
         }
         if (Confs.main().logging().isFactionDisband()) {
             AbstractFactionsPlugin.instance().log("The faction " + faction.tag() + " (" + faction.id() + ") was disbanded by " + sender.name() + ".");
-        }
-
-        if (Econ.shouldBeUsedWithBanks()) {
-            //Give all the faction's money to the disbander
-            double amount = Econ.getBalance(faction);
-
-            if (amount > 0.0) {
-                Econ.transferMoney(sender, faction, sender, amount, false);
-                String amountString = Econ.moneyString(amount);
-                sender.sendRichMessage(tl.getEconHoldings(), Placeholder.unparsed("amount", amountString));
-                AbstractFactionsPlugin.instance().log(sender.name() + " has been given bank holdings of " + amountString + " from disbanding " + faction.tag() + ".");
-            }
         }
 
         Factions.factions().remove(faction);
