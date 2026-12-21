@@ -16,7 +16,7 @@ import org.incendo.cloud.Command;
 import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.minecraft.extras.MinecraftHelp;
-import org.incendo.cloud.parser.standard.DoubleParser;
+import org.incendo.cloud.parser.standard.IntegerParser;
 
 public class CmdPermanentPower implements Cmd {
     @Override
@@ -28,7 +28,7 @@ public class CmdPermanentPower implements Cmd {
                             .commandDescription(Cloudy.desc(tl.getDescription()))
                             .permission(builder.commandPermission().and(Cloudy.hasPermission(Permission.SET_PERMANENTPOWER)))
                             .required("faction", FactionParser.of(FactionParser.Include.SELF))
-                            .optional("value", DoubleParser.doubleParser())
+                            .optional("value", IntegerParser.integerParser())
                             .handler(this::handle)
             );
         };
