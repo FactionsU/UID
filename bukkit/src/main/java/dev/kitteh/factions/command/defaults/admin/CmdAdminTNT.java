@@ -51,11 +51,11 @@ public class CmdAdminTNT implements Cmd {
         int amount = context.get("amount");
 
         int oldVal = faction.tntBank();
-        int newVal = modify ? oldVal + amount : amount;
+        long newVal = modify ? (long) oldVal + amount : amount;
         newVal = Math.min(faction.tntBankMax(), newVal);
         newVal = Math.max(0, newVal);
 
-        faction.tntBank(newVal);
+        faction.tntBank((int) newVal);
         sender.sendRichMessage(Confs.tl().commands().admin().tnt().getSuccess(),
                 FactionResolver.of(faction),
                 Placeholder.parsed("oldamount", String.valueOf(oldVal))
