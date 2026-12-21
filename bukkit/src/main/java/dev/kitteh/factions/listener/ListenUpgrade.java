@@ -14,6 +14,8 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.CreatureSpawner;
 import org.bukkit.block.data.Ageable;
+import org.bukkit.entity.AbstractHorse;
+import org.bukkit.entity.ChestedHorse;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -27,7 +29,12 @@ import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.SpawnerSpawnEvent;
 import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.inventory.EntityEquipment;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ListenUpgrade implements Listener {
     @EventHandler(ignoreCancelled = true)
@@ -134,11 +141,68 @@ public class ListenUpgrade implements Listener {
         if (multiplier <= 1) {
             return;
         }
+        // Don't count carried items
+        List<ItemStack> carried = carriedItems(entity);
+        List<ItemStack> extra = new ArrayList<>();
         for (ItemStack drop : event.getDrops()) {
-            if (drop != null && !drop.getType().isAir()) {
-                drop.setAmount(drop.getAmount() * multiplier);
+            if (drop == null || drop.getType().isAir()) { // Defend against bad plugin choices
+                continue;
+            }
+            int loot = drop.getAmount();
+            for (ItemStack carriedItem : carried) {
+                if (loot == 0) {
+                    break;
+                }
+                if (carriedItem.getAmount() > 0 && carriedItem.isSimilar(drop)) {
+                    int matched = Math.min(loot, carriedItem.getAmount());
+                    carriedItem.setAmount(carriedItem.getAmount() - matched);
+                    loot -= matched;
+                }
+            }
+            // Bonus goes in new stacks. Never change a drop in place: it can be the same item object as another drop
+            // or as the mob's own equipment, so changing it would change those too.
+            int bonus = loot * (multiplier - 1);
+            int max = drop.getMaxStackSize();
+            while (bonus > 0) {
+                ItemStack more = drop.clone();
+                more.setAmount(Math.min(bonus, max));
+                extra.add(more);
+                bonus -= more.getAmount();
             }
         }
+        event.getDrops().addAll(extra);
+    }
+
+    private static List<ItemStack> carriedItems(LivingEntity entity) {
+        List<ItemStack> carried = new ArrayList<>();
+        EntityEquipment equipment = entity.getEquipment();
+        if (equipment != null) {
+            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                if (entity instanceof AbstractHorse && (slot == EquipmentSlot.SADDLE || slot == EquipmentSlot.BODY)) {
+                    continue; // Already part of the horse's inventory
+                }
+                ItemStack item;
+                try {
+                    item = equipment.getItem(slot);
+                } catch (IllegalArgumentException e) {
+                    continue; // Not for this entity!
+                }
+                if (item != null && !item.getType().isAir()) {
+                    carried.add(item.clone());
+                }
+            }
+        }
+        if (entity instanceof InventoryHolder holder) {
+            for (ItemStack item : holder.getInventory().getContents()) {
+                if (item != null && !item.getType().isAir()) {
+                    carried.add(item.clone());
+                }
+            }
+        }
+        if (entity instanceof ChestedHorse chested && chested.isCarryingChest()) {
+            carried.add(new ItemStack(Material.CHEST)); // Not tracked in normal inventory
+        }
+        return carried;
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
