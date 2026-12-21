@@ -63,6 +63,10 @@ permissions:
       factions.updates: true
       factions.upgrades.manage: true
       factions.debug: true
+      factions.money.modify: true
+      factions.fly.wilderness: true
+      factions.fly.safezone: true
+      factions.fly.warzone: true
   factions.*:
     description: This is just an alias for factions.kit.admin
     children:
@@ -106,10 +110,10 @@ permissions:
       factions.autoclaim: true
       factions.chat: true
       factions.claim: true
-      factions.claim.line: true
       factions.claim.radius: true
       factions.confirm: true
       factions.coords: true
+      factions.defaultrank: true
       factions.deinvite: true
       factions.description: true
       factions.disband: true
@@ -136,6 +140,7 @@ permissions:
       factions.delhome: true
       factions.shield: true
       factions.show: true
+      factions.status: true
       factions.stuck: true
       factions.tag: true
       factions.title: true
@@ -313,8 +318,6 @@ permissions:
     description: monitor join and leaves of faction members
   factions.top:
     description: sort factions
-  factions.dontlosepoweroffline:
-    description: Don't lose power for being offline.
   factions.ahome:
     description: Ability to send players to their faction home.
   factions.autoleavebypass:
