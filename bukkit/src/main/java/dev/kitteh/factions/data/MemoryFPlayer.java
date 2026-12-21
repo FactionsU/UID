@@ -659,10 +659,6 @@ public abstract class MemoryFPlayer implements FPlayer {
             if (!Confs.main().factions().landRaidControl().power().isRegenOffline()) {
                 return;
             }
-        } else if (hasFaction() && faction().isPowerFrozen()) {
-            return; // Don't let power regen if faction power is frozen.
-        } else if (Confs.main().plugins().general().isPreventRegenWhileAfk() && this.asPlayer() instanceof Player plr && ExternalChecks.isAfk(plr)) {
-            return;
         }
         long now = System.currentTimeMillis();
         long millisPassed = now - lastUpdate;
@@ -671,9 +667,15 @@ public abstract class MemoryFPlayer implements FPlayer {
         }
         this.lastPowerUpdateTime = now;
 
+        if (hasFaction() && faction().isPowerFrozen()) {
+            return; // Don't let power regen if faction power is frozen.
+        }
         Player thisPlayer = this.asPlayer();
         if (thisPlayer != null && thisPlayer.isDead()) {
             return;  // don't let dead players regain power until they respawn
+        }
+        if (thisPlayer != null && Confs.main().plugins().general().isPreventRegenWhileAfk() && ExternalChecks.isAfk(thisPlayer)) {
+            return;
         }
 
         int millisPerMinute = 60 * 1000;
