@@ -59,6 +59,8 @@ permissions:
       factions.rent: true
       factions.save: true
       factions.modifypower: true
+      factions.modifydtr: true
+      factions.force.join: true
       factions.ahome: true
       factions.updates: true
       factions.upgrades.manage: true
@@ -174,6 +176,8 @@ permissions:
     description: claim land where you are standing
   factions.claim.radius:
     description: claim land in a large radius
+  factions.claim.fill:
+    description: claim land by filling an enclosed area
   factions.confirm:
     description: confirm a big change
   factions.create:
@@ -299,6 +303,8 @@ permissions:
     description: unclaim the land where you are standing
   factions.unclaimall:
     description: unclaim all of your factions land
+  factions.unclaim.fill:
+    description: unclaim land by filling a connected area
   factions.scoreboard:
     description: ability to toggle scoreboards
   factions.showinvites:
