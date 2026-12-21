@@ -161,11 +161,11 @@ public class ListenUpgrade implements Listener {
             }
             // Bonus goes in new stacks. Never change a drop in place: it can be the same item object as another drop
             // or as the mob's own equipment, so changing it would change those too.
-            int bonus = loot * (multiplier - 1);
+            long bonus = (long) loot * (multiplier - 1);
             int max = drop.getMaxStackSize();
             while (bonus > 0) {
                 ItemStack more = drop.clone();
-                more.setAmount(Math.min(bonus, max));
+                more.setAmount((int) Math.min(bonus, max));
                 extra.add(more);
                 bonus -= more.getAmount();
             }
@@ -233,8 +233,23 @@ public class ListenUpgrade implements Listener {
         }
         for (Item item : event.getItems()) {
             ItemStack stack = item.getItemStack();
-            stack.setAmount(stack.getAmount() * multiplier);
+            int max = stack.getMaxStackSize();
+            long total = (long) stack.getAmount() * multiplier;
+            if (total <= max) {
+                stack.setAmount((int) total);
+                item.setItemStack(stack);
+                continue;
+            }
+            stack.setAmount(max);
             item.setItemStack(stack);
+            // Adding to the event's item list isn't allowed
+            long remaining = total - max;
+            while (remaining > 0) {
+                ItemStack more = stack.clone();
+                more.setAmount((int) Math.min(remaining, max));
+                remaining -= more.getAmount();
+                item.getWorld().dropItem(item.getLocation(), more, spawned -> spawned.setVelocity(item.getVelocity()));
+            }
         }
     }
 
