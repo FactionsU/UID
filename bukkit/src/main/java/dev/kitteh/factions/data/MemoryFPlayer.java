@@ -51,9 +51,12 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-import java.io.InputStreamReader;
 import java.net.URI;
-import java.net.URL;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayDeque;
@@ -523,6 +526,10 @@ public abstract class MemoryFPlayer implements FPlayer {
         return name;
     }
 
+    private static final HttpClient NAME_LOOKUP_CLIENT = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(5))
+            .build();
+
     private static class NameLookup {
         String name = "";
     }
@@ -538,26 +545,41 @@ public abstract class MemoryFPlayer implements FPlayer {
                         continue;
                     }
                     String uuid = uuidName.replace("-", "");
-                    new BukkitRunnable() {
-                        @Override
-                        public void run() {
-                            try {
-                                URL url = new URI("https://sessionserver.mojang.com/session/minecraft/profile/" + uuid).toURL();
-                                NameLookup lookup = AbstractFactionsPlugin.instance().gson().fromJson(new InputStreamReader(url.openStream()), NameLookup.class);
-                                String newName = lookup.name;
-                                new BukkitRunnable() {
-                                    @Override
-                                    public void run() {
-                                        //noinspection ConstantValue
-                                        if (newName != null && fplayer.name().equals(uuidName)) {
-                                            ((MemoryFPlayer) fplayer).setName(newName);
-                                        }
+                    HttpRequest request = HttpRequest
+                            .newBuilder(URI.create("https://sessionserver.mojang.com/session/minecraft/profile/" + uuid))
+                            .timeout(Duration.ofSeconds(5))
+                            .header("Accept", "application/json")
+                            .GET()
+                            .build();
+                    NAME_LOOKUP_CLIENT.sendAsync(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+                            .thenAccept(response -> {
+                                int code = response.statusCode();
+                                if (code != 200) {
+                                    if (code != 204 && code != 404) { // Note others, like 429
+                                        AbstractFactionsPlugin.instance().getLogger().warning("Failed to look up name for " + uuidName + ": HTTP " + code);
                                     }
-                                }.runTask(AbstractFactionsPlugin.instance());
-                            } catch (Exception ignored) {
-                            }
-                        }
-                    }.runTaskAsynchronously(AbstractFactionsPlugin.instance());
+                                    return;
+                                }
+                                NameLookup lookup = AbstractFactionsPlugin.instance().gson().fromJson(response.body(), NameLookup.class);
+                                //noinspection ConstantValue
+                                if (lookup == null || lookup.name == null || lookup.name.isBlank()) {
+                                    return;
+                                }
+                                String newName = lookup.name;
+                                AbstractFactionsPlugin plugin = AbstractFactionsPlugin.instance();
+                                if (!plugin.isEnabled()) {
+                                    return;
+                                }
+                                Bukkit.getScheduler().runTask(plugin, () -> {
+                                    if (fplayer.name().equals(uuidName)) {
+                                        ((MemoryFPlayer) fplayer).setName(newName);
+                                    }
+                                });
+                            })
+                            .exceptionally(t -> {
+                                AbstractFactionsPlugin.instance().getLogger().warning("Failed to look up name for " + uuidName + ": " + t);
+                                return null;
+                            });
                 }
             }
         }
