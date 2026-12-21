@@ -72,7 +72,7 @@ public class CmdTNTDeposit implements Cmd {
             }
         }
         amount = Math.min(amount, available);
-        amount = Math.min(amount, bankMax);
+        amount = Math.min(amount, bankMax - faction.tntBank());
 
         int current = amount;
         Map<Integer, ? extends ItemStack> all = player.getInventory().all(Material.TNT);
