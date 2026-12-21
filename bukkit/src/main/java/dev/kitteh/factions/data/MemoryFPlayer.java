@@ -899,7 +899,7 @@ public abstract class MemoryFPlayer implements FPlayer {
             return false;
         }
         return this.adminBypass() ||
-                (forFaction == this.faction() && this.faction().hasAccess(this, PermissibleActions.TERRITORY, null)) ||
+                (forFaction.isNormal() && forFaction.hasAccess(this, PermissibleActions.TERRITORY, null)) ||
                 (forFaction.isSafeZone() && Permission.MANAGE_SAFE_ZONE.has(player)) ||
                 (forFaction.isWarZone() && Permission.MANAGE_WAR_ZONE.has(player));
     }
@@ -912,7 +912,6 @@ public abstract class MemoryFPlayer implements FPlayer {
         }
         AbstractFactionsPlugin plugin = AbstractFactionsPlugin.instance();
         Component denyReason = null;
-        Faction myFaction = faction();
         Faction currentFaction = Board.board().factionAt(flocation);
         int ownedLand = forFaction.claimCount();
         int factionBuffer = Confs.main().factions().claims().getBufferZone();
@@ -961,7 +960,7 @@ public abstract class MemoryFPlayer implements FPlayer {
         } else if (currentFaction.relationTo(forFaction) == Relation.ALLY) {
             // Can't claim ally
             denyReason = Mini.parse(claimTl.getAlly(), this);
-        } else if (Confs.main().factions().claims().isMustBeConnected() && !this.adminBypass() && myFaction.claimCount(flocation.world()) > 0 && Board.board().isDisconnectedLocation(flocation, myFaction) && (!Confs.main().factions().claims().isCanBeUnconnectedIfOwnedByOtherFaction() || !currentFaction.isNormal())) {
+        } else if (Confs.main().factions().claims().isMustBeConnected() && !this.adminBypass() && forFaction.claimCount(flocation.world()) > 0 && Board.board().isDisconnectedLocation(flocation, forFaction) && (!Confs.main().factions().claims().isCanBeUnconnectedIfOwnedByOtherFaction() || !currentFaction.isNormal())) {
             // Must be contiguous/connected
             if (Confs.main().factions().claims().isCanBeUnconnectedIfOwnedByOtherFaction()) {
                 denyReason = Mini.parse(claimTl.getContiguous(), this);
@@ -970,7 +969,7 @@ public abstract class MemoryFPlayer implements FPlayer {
             }
         } else if (contiguousChecks(forFaction, flocation) instanceof Component deny) {
             denyReason = deny;
-        } else if (!(currentFaction.isNormal() && Confs.main().factions().claims().isAllowOverClaimAndIgnoringBuffer() && currentFaction.hasLandInflation()) && factionBuffer > 0 && Board.board().hasFactionWithin(flocation, myFaction, factionBuffer)) {
+        } else if (!(currentFaction.isNormal() && Confs.main().factions().claims().isAllowOverClaimAndIgnoringBuffer() && currentFaction.hasLandInflation()) && factionBuffer > 0 && Board.board().hasFactionWithin(flocation, forFaction, factionBuffer)) {
             // Too close to buffer
             denyReason = Mini.parse(claimTl.getTooCloseToOtherFaction(), this, Placeholder.unparsed("count", String.valueOf(factionBuffer)));
         } else if (flocation.isOutsideWorldBorder(worldBuffer)) {
@@ -981,7 +980,7 @@ public abstract class MemoryFPlayer implements FPlayer {
                 denyReason = Mini.parse(claimTl.getOutsideWorldBorder(), this);
             }
         } else if (currentFaction.isNormal()) {
-            if (myFaction.isPeaceful()) {
+            if (forFaction.isPeaceful()) {
                 // Cannot claim as peaceful
                 denyReason = Mini.parse(claimTl.getPeaceful(), this, FactionResolver.of("faction", currentFaction));
             } else if (currentFaction.isPeaceful()) {
@@ -1072,8 +1071,8 @@ public abstract class MemoryFPlayer implements FPlayer {
                 cost += Confs.main().economy().getClaimUnconnectedFee();
             }
 
-            if (Confs.main().economy().isBankEnabled() && Confs.main().economy().isBankFactionPaysLandCosts() && this.hasFaction() && this.faction().hasAccess(this, PermissibleActions.ECONOMY, null)) {
-                payee = this.faction();
+            if (Confs.main().economy().isBankEnabled() && Confs.main().economy().isBankFactionPaysLandCosts() && forFaction.isNormal() && forFaction.hasAccess(this, PermissibleActions.ECONOMY, null)) {
+                payee = forFaction;
             } else {
                 payee = this;
             }
