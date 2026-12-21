@@ -42,6 +42,8 @@ public enum Permission {
     FLY_TRAILS("fly.trails"),
     FORCE_JOIN("force.join"),
     FORCE_ROLE("force.role"),
+    @ApiStatus.AvailableSince("4.7.3")
+    GET("get"),
     GRACE_VIEW("grace.view"),
     GRACE_SET("grace.set"),
     @Deprecated(forRemoval = true, since = "4.6.1")

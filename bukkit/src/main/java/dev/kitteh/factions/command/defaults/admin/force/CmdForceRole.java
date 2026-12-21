@@ -28,10 +28,10 @@ public class CmdForceRole implements Cmd {
             var tl = Confs.tl().commands().role();
             Command.Builder<Sender> build = builder
                     .literal(tl.getFirstAlias(), tl.getSecondaryAliases())
-                    .commandDescription(Cloudy.desc(tl.getDescription()));
+                    .commandDescription(Cloudy.desc(tl.getDescription()))
+                    .permission(builder.commandPermission().and(Cloudy.hasPermission(Permission.FORCE_ROLE)));
 
             Command.Builder<Sender> roleBuilder = build
-                    .permission(builder.commandPermission().and(Cloudy.hasPermission(Permission.FORCE_ROLE)))
                     .required("member", FPlayerParser.of(FPlayerParser.Include.ALL));
 
             manager.command(

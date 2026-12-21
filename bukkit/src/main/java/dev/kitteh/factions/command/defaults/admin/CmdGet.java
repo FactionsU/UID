@@ -7,6 +7,7 @@ import dev.kitteh.factions.command.FactionParser;
 import dev.kitteh.factions.command.Sender;
 import dev.kitteh.factions.config.Confs;
 import dev.kitteh.factions.tagresolver.FactionResolver;
+import dev.kitteh.factions.util.Permission;
 import dev.kitteh.factions.util.TriConsumer;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.incendo.cloud.Command;
@@ -24,6 +25,7 @@ public class CmdGet implements Cmd {
 
             Command.Builder<Sender> getBuilder = builder.literal(tl.getFirstAlias(), tl.getSecondaryAliases())
                     .commandDescription(Cloudy.desc(tl.getDescription()))
+                    .permission(builder.commandPermission().and(Cloudy.hasPermission(Permission.GET)))
                     .required("faction", FactionParser.of(FactionParser.Include.SELF));
 
 
