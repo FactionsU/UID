@@ -757,7 +757,7 @@ public abstract class AbstractFactionsPlugin extends JavaPlugin implements Facti
         return builder
                 .disableHtmlEscaping()
                 .enableComplexMapKeySerialization()
-                .excludeFieldsWithModifiers(Modifier.TRANSIENT, Modifier.VOLATILE)
+                .excludeFieldsWithModifiers(Modifier.STATIC, Modifier.TRANSIENT, Modifier.VOLATILE)
                 .registerTypeAdapter(PermSelector.class, new PermSelectorAdapter())
                 .registerTypeAdapter(LazyLocation.class, new LazyLocationAdapter())
                 .registerTypeAdapter(mapFLocToStringSetType, new MapFLocToStringSetAdapter())
