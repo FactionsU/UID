@@ -44,7 +44,7 @@ public final class Protection {
                  ARMOR_STAND, REPEATER, ENCHANTING_TABLE, BEACON, CHIPPED_ANVIL,
                  DAMAGED_ANVIL, FLOWER_POT, BEE_NEST, BEEHIVE, CHISELED_BOOKSHELF, SOUL_CAMPFIRE, CAKE, CAVE_VINES,
                  CAVE_VINES_PLANT, SWEET_BERRY_BUSH, COMPARATOR, COMPOSTER, DAYLIGHT_DETECTOR, DRAGON_EGG, NOTE_BLOCK,
-                 REDSTONE_WIRE -> PermissibleActions.CONTAINER;
+                 REDSTONE_WIRE, CRAFTER, DECORATED_POT -> PermissibleActions.CONTAINER;
 
             default -> {
                 String materialName = material.name();
