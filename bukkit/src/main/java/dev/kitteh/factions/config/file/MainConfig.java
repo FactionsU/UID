@@ -1431,6 +1431,8 @@ public class MainConfig {
             private boolean territoryBlockWindChargeWhenOffline = false;
             @Comment("Blocks wind charge use to activate doors/levers/buttons etc. if lacking permission")
             private boolean territoryBlockWindChargeInteractionMatchingPerms = false;
+            @Comment("Blocks projectiles, such as arrows, shot by players from activating buttons and pressure plates if lacking permission")
+            private boolean territoryBlockProjectileInteractionMatchingPerms = true;
             @Comment("If true, lecterns can be interacted with, but taking the book will still be protected by CONTAINER perm")
             private boolean territoryAllowLecternReading = false;
             private boolean territoryDenyIceFormation = false;
@@ -1604,6 +1606,10 @@ public class MainConfig {
 
             public boolean isTerritoryBlockWindChargeInteractionMatchingPerms() {
                 return territoryBlockWindChargeInteractionMatchingPerms;
+            }
+
+            public boolean isTerritoryBlockProjectileInteractionMatchingPerms() {
+                return territoryBlockProjectileInteractionMatchingPerms;
             }
 
             public boolean isTerritoryAllowLecternReading() {

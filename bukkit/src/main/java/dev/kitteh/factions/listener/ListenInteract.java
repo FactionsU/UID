@@ -19,11 +19,13 @@ import org.bukkit.block.Block;
 import org.bukkit.block.data.type.Lectern;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.SignChangeEvent;
+import org.bukkit.event.entity.EntityInteractEvent;
 import org.bukkit.event.player.PlayerArmorStandManipulateEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
@@ -153,6 +155,19 @@ public class ListenInteract implements Listener {
         }
 
         if (Protection.denyUseItem(player, block.getLocation(), event.getMaterial(), true, true)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    public void onProjectileInteract(EntityInteractEvent event) {
+        if (!Confs.main().factions().protection().isTerritoryBlockProjectileInteractionMatchingPerms() ||
+                !WorldUtil.isEnabled(event.getBlock())) {
+            return;
+        }
+
+        if (event.getEntity() instanceof Projectile projectile && projectile.getShooter() instanceof Player shooter &&
+                Protection.denyUseBlock(shooter, event.getBlock().getType(), event.getBlock().getLocation(), false)) {
             event.setCancelled(true);
         }
     }
