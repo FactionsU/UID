@@ -431,7 +431,7 @@ public final class Protection {
         if (damager instanceof Projectile projectile) {
 
             if (!(projectile.getShooter() instanceof Entity)) {
-                return false;
+                return damagee instanceof Player && defLocFaction.isSafeZone() && Confs.main().factions().protection().isSafeZonePreventAllDamageToPlayers();
             }
 
             damager = (Entity) projectile.getShooter();
