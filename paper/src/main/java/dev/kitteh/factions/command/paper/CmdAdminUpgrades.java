@@ -58,7 +58,7 @@ public class CmdAdminUpgrades implements Cmd {
             manager.command(
                     builder.literal(tl.getFirstAlias(), tl.getSecondaryAliases())
                             .commandDescription(Cloudy.desc(tl.getDescription()))
-                            .permission(builder.commandPermission().and(Cloudy.hasPermission(Permission.UPGRADES_MANAGE)))
+                            .permission(builder.commandPermission().and(Cloudy.hasPermission(Permission.UPGRADES_MANAGE).and(Cloudy.isPlayer())))
                             .handler(this::handle)
             );
         };

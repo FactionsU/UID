@@ -34,7 +34,7 @@ public class CmdSetTag implements Cmd {
             manager.command(
                     builder.literal(tl.getFirstAlias(), tl.getSecondaryAliases())
                             .commandDescription(Cloudy.desc(tl.getDescription()))
-                            .permission(builder.commandPermission().and(Cloudy.isBypass()))
+                            .permission(builder.commandPermission().and(Cloudy.isBypass().and(Cloudy.isPlayer())))
                             .required("faction", FactionParser.of(FactionParser.Include.SELF))
                             .required("tag", StringParser.stringParser())
                             .handler(this::handle)

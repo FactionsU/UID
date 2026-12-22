@@ -44,6 +44,7 @@ public class CmdUnclaim implements Cmd {
                             .commandDescription(Cloudy.desc(tl.getDescription()))
                             .permission(
                                     builder.commandPermission()
+                                            .and(Cloudy.isPlayer())
                                             .and(Cloudy.hasPermission(Permission.UNCLAIM)
                                                     .and(
                                                             Cloudy.hasFaction()

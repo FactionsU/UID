@@ -36,7 +36,7 @@ public class CmdWarp implements Cmd {
             manager.command(
                     builder.literal(tl.getFirstAlias(), tl.getSecondaryAliases())
                             .commandDescription(Cloudy.desc(tl.getDescription()))
-                            .permission(builder.commandPermission().and(Cloudy.hasPermission(Permission.WARP).and(Cloudy.hasSelfFactionPerms(PermissibleActions.WARP).or(Cloudy.isBypass()))))
+                            .permission(builder.commandPermission().and(Cloudy.isPlayer()).and(Cloudy.hasPermission(Permission.WARP).and(Cloudy.hasSelfFactionPerms(PermissibleActions.WARP).or(Cloudy.isBypass()))))
                             .optional("warp", StringParser.stringParser())
                             .flag(manager.flagBuilder("password").withComponent(StringParser.stringParser()))
                             .flag(manager.flagBuilder("faction").withComponent(FactionParser.of()))

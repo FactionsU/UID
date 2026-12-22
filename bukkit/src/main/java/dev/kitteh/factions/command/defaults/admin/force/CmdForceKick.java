@@ -15,6 +15,7 @@ import dev.kitteh.factions.tagresolver.FactionResolver;
 import dev.kitteh.factions.util.Permission;
 import dev.kitteh.factions.util.TriConsumer;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.CommandManager;
@@ -38,14 +39,14 @@ public class CmdForceKick implements Cmd {
 
     private void handle(CommandContext<Sender> context) {
         var tl = Confs.tl().commands().kick();
-        FPlayer sender = ((Sender.Player) context.sender()).fPlayer();
+        FPlayer sender = context.sender().fPlayerOrNull();
 
         FPlayer toKick = context.get("target");
 
         Faction toKickFaction = toKick.faction();
 
         if (toKickFaction.isWilderness()) {
-            sender.sendRichMessage(tl.getNone());
+            context.sender().sendRichMessage(tl.getNone());
             return;
         }
 
@@ -56,11 +57,12 @@ public class CmdForceKick implements Cmd {
             return;
         }
 
-        toKickFaction.sendRichMessage(tl.getFactionMsg(), FPlayerResolver.of("player", sender), Placeholder.unparsed("target", toKick.name()));
-        toKick.sendRichMessage(tl.getKicked(), FPlayerResolver.of("player", sender), FactionResolver.of(toKickFaction));
+        TagResolver blame = sender == null ? Placeholder.unparsed("player", "A server admin") : FPlayerResolver.of("player", sender);
+        toKickFaction.sendRichMessage(tl.getFactionMsg(), blame, Placeholder.unparsed("target", toKick.name()));
+        toKick.sendRichMessage(tl.getKicked(), blame, FactionResolver.of(toKickFaction));
 
         if (Confs.main().logging().isFactionKick()) {
-            AbstractFactionsPlugin.instance().log(sender.name() + " kicked " + toKick.name() + " from the faction: " + toKickFaction.tag());
+            AbstractFactionsPlugin.instance().log((sender == null ? "A server admin" : sender.name()) + " kicked " + toKick.name() + " from the faction: " + toKickFaction.tag());
         }
 
         if (toKick.role() == Role.ADMIN) {

@@ -52,7 +52,7 @@ public class CmdConfirm implements Cmd {
             manager.command(
                     builder.literal(confirm.getFirstAlias(), confirm.getSecondaryAliases())
                             .commandDescription(Cloudy.desc(confirm.getDescription()))
-                            .permission(builder.commandPermission().and(Cloudy.hasPermission(Permission.CONFIRM)))
+                            .permission(builder.commandPermission().and(Cloudy.hasPermission(Permission.CONFIRM).and(Cloudy.isPlayer())))
                             .required("confirmation-string", StringParser.stringParser())
                             .handler(this::handle)
             );
