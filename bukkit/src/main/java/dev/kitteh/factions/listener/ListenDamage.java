@@ -14,6 +14,7 @@ import dev.kitteh.factions.upgrade.UpgradeSettings;
 import dev.kitteh.factions.upgrade.Upgrades;
 import dev.kitteh.factions.util.WorldUtil;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.entity.AreaEffectCloud;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
@@ -22,6 +23,7 @@ import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.AreaEffectCloudApplyEvent;
 import org.bukkit.event.entity.EntityCombustByEntityEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -29,10 +31,14 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.potion.PotionType;
 import org.bukkit.projectiles.ProjectileSource;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 public class ListenDamage implements Listener {
@@ -275,21 +281,44 @@ public class ListenDamage implements Listener {
             PotionEffectType.WITHER
     ));
 
+    private static boolean isHarmful(Collection<PotionEffect> effects) {
+        return effects.stream().anyMatch(effect -> badPotionEffects.contains(effect.getType()));
+    }
+
+    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    public void onAreaEffectCloudApply(AreaEffectCloudApplyEvent event) {
+        AreaEffectCloud cloud = event.getEntity();
+        if (!WorldUtil.isEnabled(cloud)) {
+            return;
+        }
+
+        List<PotionEffect> effects = new ArrayList<>(cloud.getCustomEffects());
+        if (cloud.getBasePotionType() instanceof PotionType type) {
+            effects.addAll(type.getPotionEffects());
+        }
+        if (!isHarmful(effects) || !(cloud.getSource() instanceof Entity source)) {
+            return;
+        }
+
+        if (source instanceof Player player && FPlayers.fPlayers().get(player).faction().isPeaceful()) {
+            if (effects.stream().allMatch(e -> e.getType().equals(PotionEffectType.WEAKNESS))) {
+                event.getAffectedEntities().removeIf(target -> target.getType() != EntityType.ZOMBIE_VILLAGER);
+            } else {
+                event.setCancelled(true);
+            }
+            return;
+        }
+
+        event.getAffectedEntities().removeIf(target -> Protection.denyDamage(source, target, false));
+    }
+
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onPotionSplashEvent(PotionSplashEvent event) {
         if (!WorldUtil.isEnabled(event.getEntity())) {
             return;
         }
 
-        // see if the potion has a harmful effect
-        boolean badjuju = false;
-        for (PotionEffect effect : event.getPotion().getEffects()) {
-            if (badPotionEffects.contains(effect.getType())) {
-                badjuju = true;
-                break;
-            }
-        }
-        if (!badjuju) {
+        if (!isHarmful(event.getPotion().getEffects())) {
             return;
         }
 
