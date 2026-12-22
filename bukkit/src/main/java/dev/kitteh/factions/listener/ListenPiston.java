@@ -104,6 +104,10 @@ public class ListenPiston implements Listener {
             } else if (otherFaction.isWarZone() && denyWarzone) {
                 return true;
             }
+            if (!otherFaction.isNormal()) {
+                continue;
+            }
+
             Relation rel = pistonFaction.relationTo(otherFaction);
             if (!otherFaction.hasAccess(rel, PermissibleActions.BUILD, location)) {
                 return true;
