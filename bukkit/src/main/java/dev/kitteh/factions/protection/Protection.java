@@ -560,6 +560,49 @@ public final class Protection {
             return false;
         }
 
+        return denyPvp(attacker, defender, defenderLoc, notify);
+    }
+
+    @ApiStatus.AvailableSince("4.7.3")
+    public static boolean denyOfflineDamage(FPlayer attacker, Entity damagee) {
+        FLocation defLoc = new FLocation(damagee.getLocation());
+        Faction defLocFaction = defLoc.faction();
+        MainConfig.Factions.Protection protection = Confs.main().factions().protection();
+
+        if (!(damagee instanceof Player damagedPlayer)) {
+            if (protection.isSafeZoneBlockAllEntityDamage() && defLocFaction.isSafeZone()) {
+                return true;
+            }
+            if (protection.isPeacefulBlockAllEntityDamage() && defLocFaction.isPeaceful()) {
+                return true;
+            }
+            return protection.isTerritoryBlockEntityDamageMatchingPerms() && defLocFaction.isNormal() &&
+                    !defLocFaction.hasAccess(attacker, PermissibleActions.DESTROY, defLoc);
+        }
+
+        if (Confs.main().plugins().worldGuard().isPVPPriority() && AbstractFactionsPlugin.instance().getWorldguard() != null && AbstractFactionsPlugin.instance().getWorldguard().isCustomPVPFlag(damagedPlayer)) {
+            return false;
+        }
+
+        if (defLocFaction.noPvPInTerritory()) {
+            return true;
+        }
+
+        if (protection.getPlayersWhoBypassAllProtection().contains(attacker.name())) {
+            return false;
+        }
+
+        if (defLocFaction.isWarZone() && protection.isWarZoneFriendlyFire()) {
+            return false;
+        }
+
+        return denyPvp(attacker, FPlayers.fPlayers().get(damagedPlayer), damagedPlayer.getLocation(), false);
+    }
+
+    private static boolean denyPvp(FPlayer attacker, FPlayer defender, Location defenderLoc, boolean notify) {
+        MainConfig.Factions facConf = Confs.main().factions();
+        Faction defLocFaction = new FLocation(defenderLoc).faction();
+
         if (facConf.pvp().getWorldsIgnorePvP().contains(defenderLoc.getWorld().getName())) {
             return false;
         }

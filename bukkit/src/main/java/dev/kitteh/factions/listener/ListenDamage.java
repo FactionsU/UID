@@ -14,9 +14,11 @@ import dev.kitteh.factions.upgrade.UpgradeSettings;
 import dev.kitteh.factions.upgrade.Upgrades;
 import dev.kitteh.factions.util.WorldUtil;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.AreaEffectCloud;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.LingeringPotion;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -28,7 +30,10 @@ import org.bukkit.event.entity.EntityCombustByEntityEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.LingeringPotionSplashEvent;
 import org.bukkit.event.entity.PotionSplashEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.potion.PotionType;
@@ -40,12 +45,15 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 public class ListenDamage implements Listener {
     private final AbstractFactionsPlugin plugin;
+    private final NamespacedKey throwerKey;
 
     public ListenDamage(AbstractFactionsPlugin plugin) {
         this.plugin = plugin;
+        this.throwerKey = new NamespacedKey(plugin, "lingering_potion_thrower");
     }
 
     @EventHandler(priority = EventPriority.NORMAL)
@@ -278,11 +286,30 @@ public class ListenDamage implements Listener {
             PotionEffectType.SLOWNESS,
             PotionEffectType.MINING_FATIGUE,
             PotionEffectType.WEAKNESS,
-            PotionEffectType.WITHER
+            PotionEffectType.WITHER,
+            PotionEffectType.INFESTED,
+            PotionEffectType.OOZING,
+            PotionEffectType.WEAVING,
+            PotionEffectType.WIND_CHARGED
     ));
 
     private static boolean isHarmful(Collection<PotionEffect> effects) {
         return effects.stream().anyMatch(effect -> badPotionEffects.contains(effect.getType()));
+    }
+
+    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    public void onLingeringPotionLaunch(ProjectileLaunchEvent event) {
+        if (event.getEntity() instanceof LingeringPotion potion && potion.getShooter() instanceof Player player && WorldUtil.isEnabled(potion)) {
+            potion.getPersistentDataContainer().set(this.throwerKey, PersistentDataType.STRING, player.getUniqueId().toString());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    public void onLingeringPotionSplash(LingeringPotionSplashEvent event) {
+        String thrower = event.getEntity().getPersistentDataContainer().get(this.throwerKey, PersistentDataType.STRING);
+        if (thrower != null) {
+            event.getAreaEffectCloud().getPersistentDataContainer().set(this.throwerKey, PersistentDataType.STRING, thrower);
+        }
     }
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
@@ -296,11 +323,22 @@ public class ListenDamage implements Listener {
         if (cloud.getBasePotionType() instanceof PotionType type) {
             effects.addAll(type.getPotionEffects());
         }
-        if (!isHarmful(effects) || !(cloud.getSource() instanceof Entity source)) {
+        if (!isHarmful(effects)) {
             return;
         }
 
-        if (source instanceof Player player && FPlayers.fPlayers().get(player).faction().isPeaceful()) {
+        Entity source = cloud.getSource() instanceof Entity entity ? entity : null;
+        FPlayer thrower = source instanceof Player player ? FPlayers.fPlayers().get(player) : null;
+        if (source == null) {
+            String throwerId = cloud.getPersistentDataContainer().get(this.throwerKey, PersistentDataType.STRING);
+            if (throwerId == null) {
+                return;
+            }
+            thrower = FPlayers.fPlayers().get(UUID.fromString(throwerId));
+            source = thrower.asPlayer();
+        }
+
+        if (thrower != null && thrower.faction().isPeaceful()) {
             if (effects.stream().allMatch(e -> e.getType().equals(PotionEffectType.WEAKNESS))) {
                 event.getAffectedEntities().removeIf(target -> target.getType() != EntityType.ZOMBIE_VILLAGER);
             } else {
@@ -309,7 +347,11 @@ public class ListenDamage implements Listener {
             return;
         }
 
-        event.getAffectedEntities().removeIf(target -> Protection.denyDamage(source, target, false));
+        for (LivingEntity target : List.copyOf(event.getAffectedEntities())) {
+            if (source == null ? Protection.denyOfflineDamage(thrower, target) : Protection.denyDamage(source, target, false)) {
+                event.getAffectedEntities().remove(target);
+            }
+        }
     }
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
