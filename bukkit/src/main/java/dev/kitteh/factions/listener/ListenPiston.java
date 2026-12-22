@@ -16,6 +16,7 @@ import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 public class ListenPiston implements Listener {
     private final AbstractFactionsPlugin plugin;
@@ -66,7 +67,7 @@ public class ListenPiston implements Listener {
             return;
         }
 
-        if (denyPistonMoveBlocks(event.getBlock(), blocks, null)) {
+        if (denyPistonMoveBlocks(event.getBlock(), blocks, event.getDirection())) {
             event.setCancelled(true);
         }
     }
@@ -75,7 +76,8 @@ public class ListenPiston implements Listener {
         Faction pistonFaction = new FLocation(block).faction();
 
         String world = blocks.getFirst().getWorld().getName();
-        List<FLocation> locations = (direction == null ? blocks.stream() : blocks.stream().map(b -> b.getRelative(direction)))
+        List<FLocation> locations = blocks.stream()
+                .flatMap(b -> Stream.of(b, b.getRelative(direction)))
                 .map(Block::getLocation)
                 .map(FLocation::new)
                 .distinct()
