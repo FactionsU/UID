@@ -411,6 +411,7 @@ public abstract class MemoryFPlayer implements FPlayer {
         Faction newFaction = Factions.factions().get(Confs.main().factions().other().getNewPlayerStartingFactionID());
         if (newFaction != null) {
             this.factionId = Confs.main().factions().other().getNewPlayerStartingFactionID();
+            ((MemoryFaction) newFaction).addMember(this);
         }
     }
 
