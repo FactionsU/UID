@@ -40,6 +40,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
@@ -1341,7 +1342,7 @@ public abstract class MemoryFPlayer implements FPlayer {
     @Override
     public void flying(boolean fly, boolean notify) {
         Player player = asPlayer();
-        if (player != null) {
+        if (player != null && (fly || (player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR))) {
             player.setAllowFlight(fly);
             player.setFlying(fly);
         }
