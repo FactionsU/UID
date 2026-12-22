@@ -161,10 +161,10 @@ public final class DTRControl implements LandRaidControl {
             double vamp = conf().getVampirism();
             if (player.getKiller() != null && vamp != 0D && vampLoss > 0) {
                 FPlayer fKiller = FPlayers.fPlayers().get(player.getKiller());
-                if (faction != fKiller.faction()) {
+                if (faction != fKiller.faction() && fKiller.faction().isNormal()) {
                     double change = vamp * vampLoss;
                     double startingOther = fKiller.faction().dtr();
-                    fKiller.faction().dtr(Math.min(conf().getMaxDTR(), startingOther + change));
+                    fKiller.faction().dtr(Math.max(conf().getMinDTR(), Math.min(conf().getMaxDTR(), startingOther + change)));
                     double killDiff = fKiller.faction().dtr() - startingOther;
                     fKiller.sendRichMessage(Confs.tl().landRaid().dtr().getVampirismGain(),
                             Placeholder.unparsed("amount", String.format("%.2f", killDiff)),

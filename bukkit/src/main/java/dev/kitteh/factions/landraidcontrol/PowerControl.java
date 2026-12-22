@@ -165,7 +165,7 @@ public final class PowerControl implements LandRaidControl {
 
             double vamp = powerConf.getVampirism();
             Player killer = player.getKiller();
-            if (killer != null && vamp != 0D && vampLoss > 0) {
+            if (killer != null && !killer.equals(player) && vamp != 0D && vampLoss > 0) {
                 double powerChange = vamp * vampLoss;
                 FPlayer fKiller = FPlayers.fPlayers().get(killer);
                 fKiller.alterPower(powerChange);
