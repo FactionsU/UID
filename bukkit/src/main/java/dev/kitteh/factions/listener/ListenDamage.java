@@ -297,6 +297,11 @@ public class ListenDamage implements Listener {
         return effects.stream().anyMatch(effect -> badPotionEffects.contains(effect.getType()));
     }
 
+    private boolean denyUnknownPotion(LivingEntity target) {
+        return target instanceof Player && Confs.main().factions().protection().isNoPVPLandBlockUnknownPotions() &&
+                new FLocation(target.getLocation()).faction().noPvPInTerritory();
+    }
+
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onLingeringPotionLaunch(ProjectileLaunchEvent event) {
         if (event.getEntity() instanceof LingeringPotion potion && potion.getShooter() instanceof Player player && WorldUtil.isEnabled(potion)) {
@@ -332,6 +337,7 @@ public class ListenDamage implements Listener {
         if (source == null) {
             String throwerId = cloud.getPersistentDataContainer().get(this.throwerKey, PersistentDataType.STRING);
             if (throwerId == null) {
+                event.getAffectedEntities().removeIf(this::denyUnknownPotion);
                 return;
             }
             thrower = FPlayers.fPlayers().get(UUID.fromString(throwerId));
@@ -366,6 +372,11 @@ public class ListenDamage implements Listener {
 
         ProjectileSource thrower = event.getPotion().getShooter();
         if (!(thrower instanceof Entity)) {
+            for (LivingEntity target : event.getAffectedEntities()) {
+                if (denyUnknownPotion(target)) {
+                    event.setIntensity(target, 0);
+                }
+            }
             return;
         }
 

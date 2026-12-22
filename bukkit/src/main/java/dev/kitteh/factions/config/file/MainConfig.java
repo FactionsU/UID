@@ -1469,6 +1469,10 @@ public class MainConfig {
 
             private boolean pistonProtectionThroughDenyBuild = true;
 
+            @Comment("If true, harmful splash and lingering potions from an unknown source, such as a dispenser,\n" +
+                    "do not affect players in land where PVP is disabled, such as safe zones.")
+            private boolean noPVPLandBlockUnknownPotions = true;
+
             private Set<String> territoryDenyUsageMaterials = new HashSet<>();
             private Set<String> territoryDenyUsageMaterialsWhenOffline = new HashSet<>();
             @WipeOnReload
@@ -1696,6 +1700,10 @@ public class MainConfig {
 
             public boolean isWildernessDenyEndermanBlocks() {
                 return wildernessDenyEndermanBlocks;
+            }
+
+            public boolean isNoPVPLandBlockUnknownPotions() {
+                return noPVPLandBlockUnknownPotions;
             }
 
             public boolean isPistonProtectionThroughDenyBuild() {
