@@ -83,6 +83,7 @@ public class CmdStuck implements Cmd {
                         final Board board = Board.board();
                         new SpiralTask(new FLocation(player), searchRadius) {
                             final int buffer = Confs.main().worldBorder().getBuffer();
+                            boolean found = false;
 
                             @Override
                             public boolean work() {
@@ -95,8 +96,8 @@ public class CmdStuck implements Cmd {
                                 if (faction.isWilderness()) {
                                     int cx = FLocation.chunkToBlock(chunk.x());
                                     int cz = FLocation.chunkToBlock(chunk.z());
-                                    int y = world.getHighestBlockYAt(cx, cz);
-                                    Location tp = new Location(world, cx, y, cz);
+                                    int y = world.getHighestBlockYAt(cx, cz) + 1; // On top of the block, not in it
+                                    Location tp = new Location(world, cx + 0.5, y, cz + 0.5);
                                     sender.sendRichMessage(tl.getTeleport(),
                                             Placeholder.unparsed("x", String.valueOf(tp.getBlockX())),
                                             Placeholder.unparsed("y", String.valueOf(tp.getBlockY())),
@@ -105,17 +106,19 @@ public class CmdStuck implements Cmd {
                                         AbstractFactionsPlugin.instance().teleport(player, tp);
                                         AbstractFactionsPlugin.instance().debug("/f stuck used regular teleport, not essentials!");
                                     }
-                                    this.stop();
-                                    waiting.remove(sender.uniqueId());
-                                    return false;
+                                    this.found = true;
+                                    return false; // Calls finish()
                                 }
                                 return true;
                             }
 
                             @Override
                             public void finish() {
+                                super.finish();
                                 waiting.remove(sender.uniqueId());
-                                sender.sendRichMessage(tl.getFailed());
+                                if (!this.found) {
+                                    sender.sendRichMessage(tl.getFailed());
+                                }
                             }
                         };
                     }, delay);
