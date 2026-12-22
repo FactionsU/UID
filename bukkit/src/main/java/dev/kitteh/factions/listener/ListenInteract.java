@@ -11,6 +11,7 @@ import dev.kitteh.factions.permissible.PermissibleActions;
 import dev.kitteh.factions.plugin.AbstractFactionsPlugin;
 import dev.kitteh.factions.protection.Protection;
 import dev.kitteh.factions.tagresolver.FactionResolver;
+import dev.kitteh.factions.util.MiscUtil;
 import dev.kitteh.factions.util.WorldUtil;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
@@ -102,7 +103,9 @@ public class ListenInteract implements Listener {
             }
         }
 
-        if (Protection.denyUseBlock(player, block.getType(), block.getLocation(), true)) {
+        Block otherHalf = MiscUtil.otherChestHalf(block);
+        if (Protection.denyUseBlock(player, block.getType(), block.getLocation(), true) ||
+                (otherHalf != null && Protection.denyUseBlock(player, otherHalf.getType(), otherHalf.getLocation(), true))) {
             event.setCancelled(true);
             if (block.getType().name().endsWith("_PLATE")) {
                 return;

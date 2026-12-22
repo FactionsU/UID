@@ -10,6 +10,9 @@ import org.bukkit.ChatColor;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.Particle;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.type.Chest;
 import org.bukkit.entity.EntityType;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.jetbrains.annotations.ApiStatus;
@@ -64,6 +67,19 @@ public class MiscUtil {
             }
         }
         return Collections.unmodifiableSet(typeSet);
+    }
+
+    public static @Nullable Block otherChestHalf(Block block) {
+        if (!(block.getBlockData() instanceof Chest chest) || chest.getType() == Chest.Type.SINGLE) {
+            return null;
+        }
+        boolean left = chest.getType() == Chest.Type.LEFT;
+        return block.getRelative(switch (chest.getFacing()) {
+            case NORTH -> left ? BlockFace.EAST : BlockFace.WEST;
+            case EAST -> left ? BlockFace.SOUTH : BlockFace.NORTH;
+            case SOUTH -> left ? BlockFace.WEST : BlockFace.EAST;
+            default -> left ? BlockFace.NORTH : BlockFace.SOUTH;
+        });
     }
 
     public static String getComparisonString(String str) {

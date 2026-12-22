@@ -10,9 +10,11 @@ import dev.kitteh.factions.permissible.PermissibleActions;
 import dev.kitteh.factions.plugin.AbstractFactionsPlugin;
 import dev.kitteh.factions.protection.Protection;
 import dev.kitteh.factions.upgrade.Upgrades;
+import dev.kitteh.factions.util.MiscUtil;
 import dev.kitteh.factions.util.WorldUtil;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Creeper;
 import org.bukkit.entity.Enderman;
 import org.bukkit.entity.Entity;
@@ -66,6 +68,12 @@ public class ListenBlock implements Listener {
         }
 
         if (Protection.denyBuildOrDestroyBlock(event.getPlayer(), event.getBlock(), PermissibleActions.BUILD, true)) {
+            event.setCancelled(true);
+            return;
+        }
+
+        Block otherHalf = MiscUtil.otherChestHalf(event.getBlock());
+        if (otherHalf != null && Protection.denyUseBlock(event.getPlayer(), otherHalf.getType(), otherHalf.getLocation(), true)) {
             event.setCancelled(true);
         }
     }
