@@ -59,6 +59,9 @@ public class ListenBlock implements Listener {
 
         // special case for flint&steel, which should only be prevented by DenyUsage list
         if (event.getBlockPlaced().getType() == Material.FIRE) {
+            if (Protection.denyUseItem(event.getPlayer(), event.getBlock().getLocation(), event.getItemInHand().getType(), true, true)) {
+                event.setCancelled(true);
+            }
             return;
         }
 
