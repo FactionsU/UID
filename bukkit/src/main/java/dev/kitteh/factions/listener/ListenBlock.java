@@ -324,13 +324,7 @@ public class ListenBlock implements Listener {
                 }
             }
             case Wither ignored -> {
-                Faction faction = new FLocation(loc).faction();
-                MainConfig.Factions.Protection protection = Confs.main().factions().protection();
-                // it's a bit crude just using fireball protection, but I'd rather not add in a whole new set of xxxBlockWitherExplosion or whatever
-                if ((faction.isWilderness() && protection.isWildernessBlockFireballs() && !protection.getWorldsNoWildernessProtection().contains(loc.getWorld().getName())) ||
-                        (faction.isNormal() && (faction.hasMembersOnline() ? protection.isTerritoryBlockFireballs() : protection.isTerritoryBlockFireballsWhenOffline())) ||
-                        (faction.isWarZone() && protection.isWarZoneBlockFireballs()) ||
-                        faction.isSafeZone()) {
+                if (Protection.denyExplode(entity, new FLocation(loc))) {
                     event.setCancelled(true);
                 }
             }
