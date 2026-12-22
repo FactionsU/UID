@@ -9,6 +9,7 @@ import dev.kitteh.factions.plugin.AbstractFactionsPlugin;
 import dev.kitteh.factions.util.WorldUtil;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.PistonMoveReaction;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -77,7 +78,7 @@ public class ListenPiston implements Listener {
 
         String world = blocks.getFirst().getWorld().getName();
         List<FLocation> locations = blocks.stream()
-                .flatMap(b -> Stream.of(b, b.getRelative(direction)))
+                .flatMap(b -> b.getPistonMoveReaction() == PistonMoveReaction.BREAK ? Stream.of(b) : Stream.of(b, b.getRelative(direction)))
                 .map(Block::getLocation)
                 .map(FLocation::new)
                 .distinct()
