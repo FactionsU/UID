@@ -15,6 +15,7 @@ import dev.kitteh.factions.util.WorldUtil;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.Waterlogged;
 import org.bukkit.entity.Creeper;
 import org.bukkit.entity.Enderman;
 import org.bukkit.entity.Entity;
@@ -174,6 +175,13 @@ public class ListenBlock implements Listener {
 
     private static final Set<Material> waterBreakable = Set.of(Material.REDSTONE_WIRE, Material.REDSTONE_TORCH, Material.REDSTONE_WALL_TORCH, Material.COMPARATOR, Material.REPEATER);
 
+    private static boolean containsLiquid(Block block) {
+        return block.isLiquid() || switch (block.getType()) {
+            case KELP, KELP_PLANT, SEAGRASS, TALL_SEAGRASS -> true;
+            default -> block.getBlockData() instanceof Waterlogged data && data.isWaterlogged();
+        };
+    }
+
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onBlockFromTo(BlockFromToEvent event) {
         if (!WorldUtil.isEnabled(event.getBlock())) {
@@ -184,26 +192,20 @@ public class ListenBlock implements Listener {
         boolean safe = Confs.main().factions().protection().isSafeZonePreventLiquidFlowIn();
         boolean war = Confs.main().factions().protection().isWarZonePreventLiquidFlowIn();
 
-        if ((exp || safe || war) && event.getBlock().isLiquid() && event.getToBlock().isEmpty()) {
+        if ((exp || safe || war) && containsLiquid(event.getBlock())) {
             Faction from = new FLocation(event.getBlock()).faction();
             Faction to = new FLocation(event.getToBlock()).faction();
-            if (from == to) {
-                // not concerned with inter-faction events
-                return;
-            }
-            // from faction != to faction
-            if (exp && to.isNormal()) {
-                if (from.isNormal() && from.relationTo(to).isAlly()) {
-                    return;
+            if (from != to) {
+                if (exp && to.isNormal() && !(from.isNormal() && from.relationTo(to).isAlly())) {
+                    event.setCancelled(true);
                 }
-                event.setCancelled(true);
-            }
-            if ((safe && to.isSafeZone() || (war && to.isWarZone()))) {
-                event.setCancelled(true);
+                if ((safe && to.isSafeZone() || (war && to.isWarZone()))) {
+                    event.setCancelled(true);
+                }
             }
         }
 
-        if (event.getBlock().getType() == Material.WATER && waterBreakable.contains(event.getToBlock().getType()) && new FLocation(event.getToBlock()).faction().upgradeLevel(Upgrades.REDSTONE_PROTECT) > 0) {
+        if (event.getBlock().getType() != Material.LAVA && containsLiquid(event.getBlock()) && waterBreakable.contains(event.getToBlock().getType()) && new FLocation(event.getToBlock()).faction().upgradeLevel(Upgrades.REDSTONE_PROTECT) > 0) {
             event.setCancelled(true);
         }
     }
