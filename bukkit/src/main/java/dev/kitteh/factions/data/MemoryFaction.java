@@ -1427,6 +1427,10 @@ public abstract class MemoryFaction implements Faction {
             replacements = this.members(Role.NORMAL);
         }
 
+        if (replacements.isEmpty()) {
+            replacements = this.members(Role.RECRUIT);
+        }
+
         if (replacements.isEmpty()) { // faction admin  is the only  member; one-man  faction
             if (this.isPermanent()) {
                 if (oldLeader != null) {
