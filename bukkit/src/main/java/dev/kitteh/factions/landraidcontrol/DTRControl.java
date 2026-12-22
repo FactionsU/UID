@@ -95,12 +95,17 @@ public final class DTRControl implements LandRaidControl {
                 playerAttempting.sendRichMessage(Confs.tl().commands().kick().getEnemyTerritory());
                 return false;
             }
-            if (faction.dtrFrozen() && conf().getFreezeKickPenalty() > 0) {
-                faction.dtr(Math.max(conf().getMinDTR(), faction.dtr() - conf().getFreezeKickPenalty()));
-                playerAttempting.sendRichMessage(Confs.tl().landRaid().dtr().getKickPenalty());
-            }
         }
         return true;
+    }
+
+    @Override
+    public void onKick(FPlayer kicked, FPlayer kicker) {
+        Faction faction = kicked.faction();
+        if (faction.isNormal() && faction.dtrFrozen() && conf().getFreezeKickPenalty() > 0) {
+            faction.dtr(Math.max(conf().getMinDTR(), faction.dtr() - conf().getFreezeKickPenalty()));
+            kicker.sendRichMessage(Confs.tl().landRaid().dtr().getKickPenalty());
+        }
     }
 
     @Override

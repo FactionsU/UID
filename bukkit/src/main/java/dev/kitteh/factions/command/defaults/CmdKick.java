@@ -131,6 +131,8 @@ public class CmdKick implements Cmd {
             return;
         }
 
+        FactionsPlugin.instance().landRaidControl().onKick(toKick, sender);
+
         toKickFaction.sendRichMessage(tl.getFactionMsg(),
                 FPlayerResolver.of("player", sender),
                 FPlayerResolver.of("target", toKick));

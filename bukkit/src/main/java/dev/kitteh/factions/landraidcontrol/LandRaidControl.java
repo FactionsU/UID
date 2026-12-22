@@ -41,6 +41,10 @@ public sealed interface LandRaidControl permits DTRControl, PowerControl {
 
     boolean canKick(FPlayer toKick, FPlayer playerAttempting);
 
+    @ApiStatus.AvailableSince("4.7.3")
+    default void onKick(FPlayer kicked, FPlayer kicker) {
+    }
+
     void onRespawn(FPlayer player);
 
     void onDeath(Player player);
