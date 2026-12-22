@@ -19,6 +19,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.entity.AbstractWindCharge;
 import org.bukkit.entity.Creeper;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -26,7 +27,6 @@ import org.bukkit.entity.Fireball;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.TNTPrimed;
-import org.bukkit.entity.WindCharge;
 import org.bukkit.entity.Wither;
 import org.bukkit.entity.minecart.ExplosiveMinecart;
 import org.jetbrains.annotations.ApiStatus;
@@ -174,7 +174,7 @@ public final class Protection {
                     protection.isWildernessBlockCreepers(),
                     true,
                     protection.isWarZoneBlockCreepers());
-        } else if (boomer instanceof WindCharge) {
+        } else if (boomer instanceof AbstractWindCharge) {
             return testFactionType(faction, online,
                     protection.isTerritoryBlockWindCharge(),
                     protection.isTerritoryBlockWindChargeWhenOffline(),
