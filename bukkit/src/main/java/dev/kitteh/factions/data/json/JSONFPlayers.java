@@ -1,6 +1,7 @@
 package dev.kitteh.factions.data.json;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
 import dev.kitteh.factions.FPlayer;
 import dev.kitteh.factions.config.Confs;
@@ -12,7 +13,6 @@ import org.bukkit.entity.Player;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,7 +21,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.logging.Level;
 
 @NullMarked
 public final class JSONFPlayers extends MemoryFPlayers {
@@ -49,7 +48,12 @@ public final class JSONFPlayers extends MemoryFPlayers {
 
     @Override
     public int load() {
-        List<JSONFPlayer> fplayers = this.loadCore();
+        List<JSONFPlayer> fplayers = null;
+        try {
+            fplayers = this.loadCore();
+        } catch (Exception e) {
+            JsonSaver.copyDamaged(playersPath, e);
+        }
         if (fplayers == null) {
             return 0;
         }
@@ -58,35 +62,27 @@ public final class JSONFPlayers extends MemoryFPlayers {
         return fPlayers.size();
     }
 
-    private @Nullable List<JSONFPlayer> loadCore() {
+    private @Nullable List<JSONFPlayer> loadCore() throws IOException {
         if (!Files.exists(playersPath)) {
             return null;
         }
 
-        try (BufferedReader bufferedReader = Files.newBufferedReader(playersPath)) {
-            int len = 50;
-            char[] chars = new char[len];
-            bufferedReader.mark(len + 1);
-            int read = bufferedReader.read(chars, 0, len);
-            if (read < 40) {
-                return null; // No players saved, save time treating as empty. 40 as pretty arbitrary length.
-            }
-            bufferedReader.reset();
-            if (new String(chars).trim().startsWith("{")) { // Is this the old map format?
-                Gson gson = AbstractFactionsPlugin.instance().getGsonBuilder(false)
-                        .registerTypeAdapter(JSONFaction.class, new OldJSONFPlayerDeserializer())
-                        .create();
+        String content = Files.readString(playersPath);
+        if (content.trim().startsWith("{")) { // Is this the old map format?
+            Gson gson = AbstractFactionsPlugin.instance().getGsonBuilder(false)
+                    .registerTypeAdapter(JSONFPlayer.class, new OldJSONFPlayerDeserializer())
+                    .create();
 
-                Map<String, JSONFPlayer> map = gson.fromJson(bufferedReader, new TypeToken<Map<String, JSONFPlayer>>() {
-                }.getType());
-                return new ArrayList<>(map.values());
-            } else { // Or is this the new list format?
-                return AbstractFactionsPlugin.instance().gson().fromJson(bufferedReader, new TypeToken<List<JSONFPlayer>>() {
-                }.getType());
+            Map<String, JSONFPlayer> map = gson.fromJson(content, new TypeToken<Map<String, JSONFPlayer>>() {
+            }.getType());
+            return new ArrayList<>(map.values());
+        } else { // Or is this the new list format?
+            List<JSONFPlayer> list = AbstractFactionsPlugin.instance().gson().fromJson(content, new TypeToken<List<JSONFPlayer>>() {
+            }.getType());
+            if (list == null) {
+                throw new JsonParseException("File is empty");
             }
-        } catch (IOException e) {
-            AbstractFactionsPlugin.instance().getLogger().log(Level.SEVERE, "Failed to load JSON players", e);
-            return null;
+            return list;
         }
     }
 

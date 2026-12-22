@@ -1,5 +1,6 @@
 package dev.kitteh.factions.data.json;
 
+import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
 import dev.kitteh.factions.data.MemoryBoard;
 import dev.kitteh.factions.plugin.AbstractFactionsPlugin;
@@ -114,12 +115,15 @@ public final class JSONBoard extends MemoryBoard {
             }.getType();
             try (BufferedReader reader = Files.newBufferedReader(boardPath)) {
                 Map<String, Map<String, String>> worldCoordIds = AbstractFactionsPlugin.instance().gson().fromJson(reader, type);
+                if (worldCoordIds == null) {
+                    throw new JsonParseException("File is empty");
+                }
                 loadFromSaveFormat(worldCoordIds);
             }
 
         } catch (Exception e) {
-            AbstractFactionsPlugin.instance().getLogger().log(Level.SEVERE, "Failed to load the board from disk.", e);
-            return 0;
+            JsonSaver.copyDamaged(boardPath, e);
+            return this.getTotalCount();
         }
 
         if (Files.exists(cachePath)) {

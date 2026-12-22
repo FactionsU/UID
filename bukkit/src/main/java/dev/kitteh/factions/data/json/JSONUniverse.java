@@ -1,13 +1,13 @@
 package dev.kitteh.factions.data.json;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
 import dev.kitteh.factions.data.MemoryUniverse;
 import dev.kitteh.factions.plugin.AbstractFactionsPlugin;
 import org.jspecify.annotations.NullMarked;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.logging.Level;
 
 @NullMarked
 public final class JSONUniverse extends MemoryUniverse {
@@ -29,9 +29,13 @@ public final class JSONUniverse extends MemoryUniverse {
         }
 
         try {
-            this.data = this.gson.fromJson(Files.newBufferedReader(path), MemoryUniverse.Data.class);
+            MemoryUniverse.Data loaded = this.gson.fromJson(Files.readString(path), MemoryUniverse.Data.class);
+            if (loaded == null) {
+                throw new JsonParseException("File is empty");
+            }
+            this.data = loaded;
         } catch (Exception e) {
-            AbstractFactionsPlugin.instance().getLogger().log(Level.SEVERE, "Failed to load the universe from disk.", e);
+            JsonSaver.copyDamaged(path, e);
         }
     }
 }

@@ -52,7 +52,12 @@ public final class JSONFactions extends MemoryFactions {
 
     @Override
     public int load() {
-        List<JSONFaction> factions = this.loadCore();
+        List<JSONFaction> factions = null;
+        try {
+            factions = this.loadCore();
+        } catch (Exception e) {
+            JsonSaver.copyDamaged(this.factionsPath, e);
+        }
         if (factions != null) {
             List<JSONFaction> reRun = new ArrayList<>();
             factions.forEach(f -> {
@@ -73,21 +78,12 @@ public final class JSONFactions extends MemoryFactions {
         return this.factions.size();
     }
 
-    private @Nullable List<JSONFaction> loadCore() {
+    private @Nullable List<JSONFaction> loadCore() throws IOException {
         if (!Files.exists(this.factionsPath)) {
             return null;
         }
 
-        String content;
-        try {
-            content = Files.readString(this.factionsPath);
-        } catch (IOException e) {
-            AbstractFactionsPlugin.instance().getLogger().log(Level.SEVERE, "Failed to read file " + this.factionsPath, e);
-            return null;
-        }
-        if (content.trim().isEmpty()) {
-            return null;
-        }
+        String content = Files.readString(this.factionsPath);
 
         this.nextId = 1;
 
@@ -114,8 +110,12 @@ public final class JSONFactions extends MemoryFactions {
             return new ArrayList<>(data.values());
         } else {
             this.loadNextId();
-            return AbstractFactionsPlugin.instance().gson().fromJson(content, new TypeToken<List<JSONFaction>>() {
+            List<JSONFaction> data = AbstractFactionsPlugin.instance().gson().fromJson(content, new TypeToken<List<JSONFaction>>() {
             }.getType());
+            if (data == null) {
+                throw new JsonParseException("File is empty");
+            }
+            return data;
         }
     }
 

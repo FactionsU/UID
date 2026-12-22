@@ -5,10 +5,14 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.jspecify.annotations.NullMarked;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.Lock;
@@ -49,6 +53,23 @@ public class JsonSaver {
                 }
             }.runTaskAsynchronously(AbstractFactionsPlugin.instance());
         }
+    }
+
+    static void copyDamaged(Path path, Exception cause) {
+        Path data = path.toAbsolutePath().getParent();
+        Path copy = data.resolve("damaged-" + DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss").format(LocalDateTime.now()));
+        try {
+            Files.createDirectories(copy);
+            try (DirectoryStream<Path> files = Files.newDirectoryStream(data, "*.json")) {
+                for (Path file : files) {
+                    Files.copy(file, copy.resolve(file.getFileName()), StandardCopyOption.REPLACE_EXISTING);
+                }
+            }
+        } catch (IOException e) {
+            e.addSuppressed(cause);
+            throw new UncheckedIOException("Failed to load " + path + " and could not copy the data files to " + copy + ". Not continuing, to avoid overwriting them.", e);
+        }
+        AbstractFactionsPlugin.instance().getLogger().log(Level.SEVERE, "Failed to load " + path + ". Continuing without the data that could not be read. All data files were first copied to " + copy, cause);
     }
 
     private static void write(FileState state, long sequence, Path path, Supplier<String> content) {
