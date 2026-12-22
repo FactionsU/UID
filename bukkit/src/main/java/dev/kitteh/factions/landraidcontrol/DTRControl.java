@@ -150,7 +150,7 @@ public final class DTRControl implements LandRaidControl {
             if (conf().isDtrLossReductionAffectsVampirism()) {
                 vampLoss = startingDTR - faction.dtr();
             } else {
-                vampLoss = Math.clamp(fullLoss, 0, startingDTR - conf().getMinDTR());
+                vampLoss = Math.clamp(fullLoss, 0, Math.max(0, startingDTR - conf().getMinDTR()));
             }
 
             double vamp = conf().getVampirism();

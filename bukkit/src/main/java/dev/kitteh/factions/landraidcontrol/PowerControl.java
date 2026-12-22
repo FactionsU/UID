@@ -160,7 +160,7 @@ public final class PowerControl implements LandRaidControl {
             if (powerConf.isPowerLossReductionAffectsVampirism()) {
                 vampLoss = startingPower - fplayer.power();
             } else {
-                vampLoss = Math.clamp(fullLoss, 0, startingPower - fplayer.powerMin());
+                vampLoss = Math.clamp(fullLoss, 0, Math.max(0, startingPower - fplayer.powerMin()));
             }
 
             double vamp = powerConf.getVampirism();
