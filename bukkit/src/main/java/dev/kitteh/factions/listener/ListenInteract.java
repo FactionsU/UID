@@ -64,7 +64,8 @@ public class ListenInteract implements Listener {
                 type == EntityType.PIG ||
                 type == EntityType.LEASH_KNOT ||
                 type.name().contains("_MINECART") ||
-                type.name().contains("_CHEST_BOAT")
+                type.name().contains("_CHEST_BOAT") ||
+                type.name().contains("_CHEST_RAFT")
         ) {
             check = true;
         }
