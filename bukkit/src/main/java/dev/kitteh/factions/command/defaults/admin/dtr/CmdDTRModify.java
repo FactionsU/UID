@@ -27,7 +27,7 @@ public class CmdDTRModify implements Cmd {
                             .commandDescription(Cloudy.desc(tl.getDescription()))
                             .permission(builder.commandPermission().and(Cloudy.hasPermission(Permission.MODIFY_DTR)))
                             .required("faction", FactionParser.of(FactionParser.Include.SELF))
-                            .required("amount", DoubleParser.doubleParser(0))
+                            .required("amount", DoubleParser.doubleParser())
                             .handler(this::handle)
             );
         };
