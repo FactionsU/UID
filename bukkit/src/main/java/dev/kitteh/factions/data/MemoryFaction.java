@@ -998,7 +998,7 @@ public abstract class MemoryFaction implements Faction {
     public MemoryFaction(int id, String tag) {
         this.id = id;
         this.open = Confs.main().factions().other().isNewFactionsDefaultOpen();
-        this.tag = tag;
+        this.tag = this.isNormal() && Confs.main().factions().other().isTagForceUpperCase() ? tag.toUpperCase() : tag;
         this.description = Confs.tl().factionEvents().getDefaultDescription();
         this.lastPlayerLoggedOffTime = 0;
         this.peaceful = Confs.main().factions().other().isNewFactionsDefaultPeaceful();
