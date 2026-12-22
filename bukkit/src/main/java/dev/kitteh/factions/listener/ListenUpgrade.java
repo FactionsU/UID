@@ -34,9 +34,13 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class ListenUpgrade implements Listener {
+    private final Set<Block> spawnersToUpdate = new HashSet<>();
+
     @EventHandler(ignoreCancelled = true)
     public void hunger(FoodLevelChangeEvent event) {
         if (!(event.getEntity() instanceof Player player) || !WorldUtil.isEnabled(player)) {
@@ -90,8 +94,13 @@ public class ListenUpgrade implements Listener {
         double reduction = Universe.universe().upgradeSettings(Upgrades.SPAWNER_RATE).valueAt(Upgrades.Variables.PERCENT, lvl).doubleValue();
         double multiplier = 1 - Math.clamp(reduction, 0, 1);
 
+        if (!this.spawnersToUpdate.add(block)) {
+            return;
+        }
+
         // Wait a tick!
         Bukkit.getScheduler().runTask(AbstractFactionsPlugin.instance(), () -> {
+            this.spawnersToUpdate.remove(block);
             if (block.getState() instanceof CreatureSpawner current) {
                 current.setDelay(Math.max(1, (int) (current.getDelay() * multiplier)));
                 current.update();
