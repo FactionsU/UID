@@ -3923,9 +3923,15 @@ public class TranslationsConfig {
                 private String nameAlreadyInUse = "<deny>Zone name '<name>' is already in use.";
                 @Comment("Supports <name>")
                 private String success = "<info>Created new zone '<name>'.";
+                @Comment("Supports <max>")
+                private String limit = "<deny>Your faction already has the max number of zones (<denyfocus><max></denyfocus>).";
 
                 public Create() {
                     super("Unused description", "create");
+                }
+
+                public String getLimit() {
+                    return limit;
                 }
 
                 public String getNameAlreadyInUse() {

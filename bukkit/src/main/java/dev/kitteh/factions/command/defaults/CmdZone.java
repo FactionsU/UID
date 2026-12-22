@@ -4,6 +4,7 @@ import dev.kitteh.factions.Board;
 import dev.kitteh.factions.FLocation;
 import dev.kitteh.factions.FPlayer;
 import dev.kitteh.factions.Faction;
+import dev.kitteh.factions.Universe;
 import dev.kitteh.factions.command.Cloudy;
 import dev.kitteh.factions.command.Cmd;
 import dev.kitteh.factions.command.Sender;
@@ -27,6 +28,7 @@ import org.incendo.cloud.parser.standard.StringParser;
 import org.incendo.cloud.suggestion.BlockingSuggestionProvider;
 import org.incendo.cloud.suggestion.SuggestionProvider;
 
+import java.math.BigDecimal;
 import java.util.Locale;
 
 public class CmdZone implements Cmd {
@@ -120,6 +122,13 @@ public class CmdZone implements Cmd {
 
         if (faction.zones().get(name) != null) {
             sender.sendRichMessage(tl.getNameAlreadyInUse(), Placeholder.unparsed("name", name));
+            return;
+        }
+
+        BigDecimal max = Universe.universe().upgradeSettings(Upgrades.ZONES).valueAt(Upgrades.Variables.POSITIVE_INCREASE, faction.upgradeLevel(Upgrades.ZONES));
+        int count = faction.zones().get().size() - 1;
+        if (BigDecimal.valueOf(count).compareTo(max) >= 0) {
+            sender.sendRichMessage(tl.getLimit(), Placeholder.unparsed("max", String.valueOf(max.intValue())));
             return;
         }
 
