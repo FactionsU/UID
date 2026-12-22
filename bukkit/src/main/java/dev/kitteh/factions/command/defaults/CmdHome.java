@@ -70,7 +70,11 @@ public class CmdHome implements Cmd {
         }
 
         if (sender.adminBypass()) {
-            AbstractFactionsPlugin.instance().teleport(player, targetFaction.home());
+            if (targetFaction.home() instanceof Location home) {
+                AbstractFactionsPlugin.instance().teleport(player, home);
+            } else {
+                sender.sendRichMessage(tl.getNoHome());
+            }
             return;
         }
 
