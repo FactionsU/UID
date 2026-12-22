@@ -132,9 +132,11 @@ public class ListenInteract implements Listener {
         if ((item = event.getItem()) != null) {
             Material material = item.getType();
             String materialName = item.getType().name();
-            if (material == Material.ARMOR_STAND || material == Material.END_CRYSTAL || materialName.contains("MINECART")) {
+            boolean minecart = materialName.contains("MINECART");
+            if (material == Material.ARMOR_STAND || material == Material.END_CRYSTAL || minecart) {
+                Block target = minecart ? block : block.getRelative(event.getBlockFace());
                 if (!Confs.main().factions().specialCase().getIgnoreBuildMaterials().contains(item.getType()) &&
-                        Protection.denyBuildOrDestroyBlock(event.getPlayer(), event.getClickedBlock().getRelative(event.getBlockFace()), PermissibleActions.BUILD, true)) {
+                        Protection.denyBuildOrDestroyBlock(player, target, PermissibleActions.BUILD, true)) {
                     event.setCancelled(true);
                 }
             }
