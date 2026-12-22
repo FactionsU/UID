@@ -216,7 +216,7 @@ public class ListenBlock implements Listener {
             return;
         }
 
-        if (event.getBlock().getType() == Material.ICE &&
+        if (event.getNewState().getType() == Material.ICE &&
                 Confs.main().factions().protection().isTerritoryDenyIceFormation() &&
                 new FLocation(event.getBlock()).faction().isNormal()) {
             event.setCancelled(true);
