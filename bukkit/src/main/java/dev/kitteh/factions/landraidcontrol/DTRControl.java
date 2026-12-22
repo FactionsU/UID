@@ -41,7 +41,7 @@ public final class DTRControl implements LandRaidControl {
     }
 
     public boolean isRaidable(Faction faction, double dtr) {
-        return !faction.isPeaceful() && dtr <= 0;
+        return faction.isNormal() && !faction.isPeaceful() && dtr <= 0;
     }
 
     @Override
