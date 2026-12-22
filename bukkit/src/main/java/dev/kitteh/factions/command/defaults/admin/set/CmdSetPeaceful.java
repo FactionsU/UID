@@ -8,6 +8,7 @@ import dev.kitteh.factions.command.Cmd;
 import dev.kitteh.factions.command.FactionParser;
 import dev.kitteh.factions.command.Sender;
 import dev.kitteh.factions.config.Confs;
+import dev.kitteh.factions.scoreboard.FTeamWrapper;
 import dev.kitteh.factions.tagresolver.FactionResolver;
 import dev.kitteh.factions.util.Permission;
 import dev.kitteh.factions.util.TriConsumer;
@@ -46,6 +47,7 @@ public class CmdSetPeaceful implements Cmd {
             change = tl.getGrant();
             faction.peaceful(true);
         }
+        FTeamWrapper.updateAllPrefixes();
 
         TagResolver blame = Placeholder.unparsed("player", fPlayer == null ? "A server admin" : fPlayer.name());
         for (FPlayer fplayer : FPlayers.fPlayers().online()) {

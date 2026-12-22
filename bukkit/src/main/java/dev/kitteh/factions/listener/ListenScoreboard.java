@@ -11,10 +11,12 @@ public class ListenScoreboard implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     final public void onFactionJoin(FPlayerJoinEvent event) {
         FTeamWrapper.applyUpdatesLater(event.getFaction());
+        FTeamWrapper.updatePrefixesSeenByLater(event.getFPlayer());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onFactionLeave(FPlayerLeaveEvent event) {
         FTeamWrapper.applyUpdatesLater(event.getFaction());
+        FTeamWrapper.updatePrefixesSeenByLater(event.getFPlayer());
     }
 }

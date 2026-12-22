@@ -127,6 +127,29 @@ public class FTeamWrapper {
         }
     }
 
+    public static void updateAllPrefixes() {
+        for (FTeamWrapper wrapper : wrappers.values()) {
+            wrapper.updatePrefixesAndSuffixes();
+        }
+    }
+
+    public static void updatePrefixesSeenByLater(FPlayer viewer) {
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                FScoreboard fboard = FScoreboard.get(viewer);
+                if (fboard == null) {
+                    return;
+                }
+                for (FTeamWrapper wrapper : wrappers.values()) {
+                    if (wrapper.teams.containsKey(fboard)) {
+                        wrapper.updatePrefixAndSuffix(fboard);
+                    }
+                }
+            }
+        }.runTask(AbstractFactionsPlugin.instance());
+    }
+
     protected static void track(FScoreboard fboard) {
         tracking.add(fboard);
         for (FTeamWrapper wrapper : wrappers.values()) {
