@@ -16,6 +16,7 @@ import dev.kitteh.factions.util.WorldUtil;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.type.Lectern;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -83,11 +84,12 @@ public class ListenInteract implements Listener {
         }
 
         // only need to check right-clicks and physical as of MC 1.4+; good performance boost
-        if (event.getAction() != Action.RIGHT_CLICK_BLOCK && event.getAction() != Action.PHYSICAL) {
+        Block block = event.getClickedBlock();
+        boolean eggPunch = event.getAction() == Action.LEFT_CLICK_BLOCK && block != null && block.getType() == Material.DRAGON_EGG;
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK && event.getAction() != Action.PHYSICAL && !eggPunch) {
             return;
         }
 
-        Block block = event.getClickedBlock();
         Player player = event.getPlayer();
 
         if (block == null) {
@@ -133,18 +135,55 @@ public class ListenInteract implements Listener {
             Material material = item.getType();
             String materialName = item.getType().name();
             boolean minecart = materialName.contains("MINECART");
-            if (material == Material.ARMOR_STAND || material == Material.END_CRYSTAL || minecart) {
-                Block target = minecart ? block : block.getRelative(event.getBlockFace());
+            boolean spawnEgg = materialName.endsWith("_SPAWN_EGG");
+            if (material == Material.ARMOR_STAND || material == Material.END_CRYSTAL || materialName.endsWith("_CUSHION") || minecart || spawnEgg) {
+                boolean onBlock = minecart || (spawnEgg && (block.isPassable() || block.getType().name().endsWith("SPAWNER")));
+                Block target = onBlock ? block : block.getRelative(event.getBlockFace());
                 if (!Confs.main().factions().specialCase().getIgnoreBuildMaterials().contains(item.getType()) &&
                         Protection.denyBuildOrDestroyBlock(player, target, PermissibleActions.BUILD, true)) {
                     event.setCancelled(true);
                 }
+            }
+            if (changesBlock(block, material) &&
+                    (Protection.useActionFromBlockType(block.getType()) == null || !new FLocation(block).faction().isNormal()) &&
+                    Protection.denyBuildOrDestroyBlock(player, block, PermissibleActions.BUILD, true)) {
+                event.setCancelled(true);
+                return;
             }
         }
 
         if (Protection.denyUseItem(player, block.getLocation(), event.getMaterial(), true, true)) {
             event.setCancelled(true);
         }
+    }
+
+    private static boolean changesBlock(Block block, Material item) {
+        if (item == Material.BONE_MEAL) {
+            return true;
+        }
+        String itemName = item.name();
+        return switch (block.getType()) {
+            case PUMPKIN, KELP, TWISTING_VINES, WEEPING_VINES, CAVE_VINES -> item == Material.SHEARS;
+            case BEEHIVE, BEE_NEST -> item == Material.SHEARS || item == Material.GLASS_BOTTLE;
+            case RESPAWN_ANCHOR -> item == Material.GLOWSTONE;
+            case CAMPFIRE, SOUL_CAMPFIRE -> item.isEdible() || item == Material.KELP;
+            case CAKE -> itemName.endsWith("CANDLE");
+            case COMPOSTER -> item.isCompostable();
+            case FLOWER_POT -> item.isBlock();
+            case JUKEBOX -> itemName.startsWith("MUSIC_DISC_");
+            case LECTERN -> (item == Material.WRITABLE_BOOK || item == Material.WRITTEN_BOOK) &&
+                    block.getBlockData() instanceof Lectern lectern && !lectern.hasBook();
+            case CHISELED_BOOKSHELF -> itemName.endsWith("BOOK");
+            case DECORATED_POT -> true;
+            case CAULDRON, WATER_CAULDRON, LAVA_CAULDRON, POWDER_SNOW_CAULDRON ->
+                    item == Material.POWDER_SNOW_BUCKET || item == Material.GLASS_BOTTLE || item == Material.POTION ||
+                            item == Material.WOLF_ARMOR || itemName.startsWith("LEATHER_") ||
+                            itemName.endsWith("SHULKER_BOX") || itemName.endsWith("_BANNER");
+            default -> {
+                String blockName = block.getType().name();
+                yield blockName.endsWith("_SHELF") || (blockName.endsWith("SIGN") && item == Material.HONEYCOMB);
+            }
+        };
     }
 
     // for handling people who repeatedly spam attempts to open a door (or similar) in another faction's territory

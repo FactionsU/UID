@@ -42,7 +42,9 @@ public final class Protection {
             case CHEST, ENDER_CHEST, TRAPPED_CHEST, BARREL, DROPPER, DISPENSER, HOPPER, CAMPFIRE, BREWING_STAND,
                  CARTOGRAPHY_TABLE, GRINDSTONE, SMOKER, STONECUTTER, LECTERN, ITEM_FRAME, GLOW_ITEM_FRAME, JUKEBOX,
                  ARMOR_STAND, REPEATER, ENCHANTING_TABLE, BEACON, CHIPPED_ANVIL,
-                 DAMAGED_ANVIL, FLOWER_POT, BEE_NEST, CHISELED_BOOKSHELF -> PermissibleActions.CONTAINER;
+                 DAMAGED_ANVIL, FLOWER_POT, BEE_NEST, BEEHIVE, CHISELED_BOOKSHELF, SOUL_CAMPFIRE, CAKE, CAVE_VINES,
+                 CAVE_VINES_PLANT, SWEET_BERRY_BUSH, COMPARATOR, COMPOSTER, DAYLIGHT_DETECTOR, DRAGON_EGG, NOTE_BLOCK,
+                 REDSTONE_WIRE -> PermissibleActions.CONTAINER;
 
             default -> {
                 String materialName = material.name();
@@ -61,6 +63,9 @@ public final class Protection {
                         materialName.endsWith("FURNACE") ||
                         materialName.endsWith("_SHELF") ||
                         materialName.endsWith("COPPER_CHEST") ||
+                        materialName.endsWith("COPPER_GOLEM_STATUE") ||
+                        materialName.endsWith("CANDLE") ||
+                        materialName.endsWith("CANDLE_CAKE") ||
                         Confs.main().factions().protection().getCustomContainers().contains(material)) {
                     yield PermissibleActions.CONTAINER;
                 }
