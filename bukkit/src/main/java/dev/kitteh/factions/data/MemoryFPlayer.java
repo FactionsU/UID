@@ -1186,6 +1186,12 @@ public abstract class MemoryFPlayer implements FPlayer {
         var unclaimTl = Confs.tl().claiming().unclaim();
         if (targetFaction.isSafeZone()) {
             if (Permission.MANAGE_SAFE_ZONE.has(player)) {
+                LandUnclaimEvent unclaimEvent = new LandUnclaimEvent(flocation, targetFaction, this);
+                Bukkit.getServer().getPluginManager().callEvent(unclaimEvent);
+                if (unclaimEvent.isCancelled()) {
+                    return false;
+                }
+
                 Board.board().unclaim(flocation);
                 this.sendRichMessage(unclaimTl.getSafeZoneSuccess());
 
@@ -1201,6 +1207,12 @@ public abstract class MemoryFPlayer implements FPlayer {
             }
         } else if (targetFaction.isWarZone()) {
             if (Permission.MANAGE_WAR_ZONE.has(player)) {
+                LandUnclaimEvent unclaimEvent = new LandUnclaimEvent(flocation, targetFaction, this);
+                Bukkit.getServer().getPluginManager().callEvent(unclaimEvent);
+                if (unclaimEvent.isCancelled()) {
+                    return false;
+                }
+
                 Board.board().unclaim(flocation);
                 this.sendRichMessage(unclaimTl.getWarZoneSuccess());
 
