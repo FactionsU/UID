@@ -503,8 +503,8 @@ public final class Protection {
 
         // Players can not take attack damage in a SafeZone, or possibly peaceful territory
         if (defLocFaction.noPvPInTerritory()) {
-            if (damager instanceof Player plr && plr.canSee(damagedPlayer)) {
-                if (notify) {
+            if (damager instanceof Player plr) {
+                if (notify && plr.canSee(damagedPlayer)) {
                     FPlayer attacker = FPlayers.fPlayers().get(plr);
                     if (defLocFaction.isSafeZone()) {
                         attacker.sendRichMessage(Confs.tl().protection().denied().getPvpSafezone());
