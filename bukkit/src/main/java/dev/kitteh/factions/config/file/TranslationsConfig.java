@@ -1061,7 +1061,6 @@ public class TranslationsConfig {
                 public static class General {
                     private String done = "Done";
                     private String back = "Back";
-                    private String cancel = "Cancel";
                     private String returnToList = "Return to Upgrade List";
                     @Comment("Label used for the upgrade cost (the <target> placeholder) on provider pages")
                     private String costLabel = "Cost";
@@ -1072,10 +1071,6 @@ public class TranslationsConfig {
 
                     public String getBack() {
                         return back;
-                    }
-
-                    public String getCancel() {
-                        return cancel;
                     }
 
                     public String getReturnToList() {
@@ -2666,7 +2661,6 @@ public class TranslationsConfig {
                 @Comment("Supports <warp>, <password>")
                 private String set = "<info>Set warp <focus><warp></focus> and password <focus>'<password>'</focus> to your location.";
                 private String homeRequired = "<deny>Can not create warps until a home is set!";
-                private String delWarpDescription = "Delete a faction warp";
                 @Comment("Supports <warp>")
                 private String deleted = "<info>Deleted warp <focus><warp></focus>.";
                 @Comment("Supports <warp>")
@@ -2686,10 +2680,6 @@ public class TranslationsConfig {
 
                 public String getHomeRequired() {
                     return homeRequired;
-                }
-
-                public String getDelWarpDescription() {
-                    return delWarpDescription;
                 }
 
                 public String getDeleted() {
