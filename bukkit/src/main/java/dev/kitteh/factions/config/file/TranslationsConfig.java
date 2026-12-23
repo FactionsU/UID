@@ -348,6 +348,7 @@ public class TranslationsConfig {
             @Comment("Supports <input>")
             private String noPlayerFound = "<deny>No player found for input '<input>'.";
             private String warmupCancelled = "<deny>You have cancelled your pending action!";
+            private String teleportFailed = "<deny>The teleport failed.";
 
             public static class CommandDeny {
                 @Comment("Supports <command>")
@@ -402,6 +403,10 @@ public class TranslationsConfig {
 
             public String getWarmupCancelled() {
                 return warmupCancelled;
+            }
+
+            public String getTeleportFailed() {
+                return teleportFailed;
             }
 
             public String getNoFactionFound() {
@@ -499,6 +504,8 @@ public class TranslationsConfig {
                     private String offline = "<negative><player> is offline.";
                     @Comment("Supports <player>")
                     private String noHome = "<negative><player>'s faction has no home.";
+                    @Comment("Supports <player>")
+                    private String failed = "<negative><player> could not be teleported.";
 
                     public String getSuccess() {
                         return success;
@@ -514,6 +521,10 @@ public class TranslationsConfig {
 
                     public String getNoHome() {
                         return noHome;
+                    }
+
+                    public String getFailed() {
+                        return failed;
                     }
                 }
 

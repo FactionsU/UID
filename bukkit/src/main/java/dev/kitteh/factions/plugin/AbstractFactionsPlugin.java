@@ -954,6 +954,25 @@ public abstract class AbstractFactionsPlugin extends JavaPlugin implements Facti
 
     public abstract CompletableFuture<Boolean> teleport(Player player, Location location);
 
+    /// Teleports a player, logging any error.
+    ///
+    /// @param result told if the teleport succeeded
+    public void teleport(Player player, Location location, Consumer<Boolean> result) {
+        CompletableFuture<Boolean> teleport;
+        try {
+            teleport = this.teleport(player, location);
+        } catch (Exception e) {
+            teleport = CompletableFuture.failedFuture(e);
+        }
+        teleport.exceptionally(t -> {
+            this.getLogger().log(Level.WARNING, "Failed to teleport " + player.getName(), t);
+            return false;
+        }).thenAccept(result).exceptionally(t -> {
+            this.getLogger().log(Level.WARNING, "Failed to finish teleporting " + player.getName(), t);
+            return null;
+        });
+    }
+
     public abstract void addCommands(BiConsumer<String, Cmd> reg, BiConsumer<String, Cmd> regAdmin, Consumer<Supplier<CommandManager<Sender>>> commandManager);
 
     public Cmd setDuesCommand() {

@@ -71,7 +71,11 @@ public class CmdHome implements Cmd {
 
         if (sender.adminBypass()) {
             if (targetFaction.home() instanceof Location home) {
-                AbstractFactionsPlugin.instance().teleport(player, home);
+                AbstractFactionsPlugin.instance().teleport(player, home, success -> {
+                    if (!success) {
+                        sender.sendRichMessage(Confs.tl().commands().generic().getTeleportFailed());
+                    }
+                });
             } else {
                 sender.sendRichMessage(tl.getNoHome());
             }
@@ -140,7 +144,7 @@ public class CmdHome implements Cmd {
             return;
         }
 
-        if (!context.sender().payForCommand(Confs.main().economy().getCostHome(), econTl.getHomeTo(), econTl.getHomeFor())) {
+        if (!context.sender().canAffordCommand(Confs.main().economy().getCostHome(), econTl.getHomeTo())) {
             return;
         }
 
@@ -152,7 +156,13 @@ public class CmdHome implements Cmd {
 
                     if (plr == null) return;
 
+                    Runnable charge = context.sender().prepareCommandCharge(Confs.main().economy().getCostHome(), econTl.getHomeTo(), econTl.getHomeFor());
+                    if (charge == null) {
+                        return;
+                    }
+
                     if (ExternalChecks.tryTeleport(plr, destination)) {
+                        charge.run();
                         return;
                     }
 
@@ -165,7 +175,13 @@ public class CmdHome implements Cmd {
                         SmokeUtil.spawnCloudRandom(smokeLocations, Confs.main().factions().homes().getTeleportCommandSmokeEffectThickness());
                     }
 
-                    AbstractFactionsPlugin.instance().teleport(plr, destination);
+                    AbstractFactionsPlugin.instance().teleport(plr, destination, success -> {
+                        if (success) {
+                            charge.run();
+                        } else {
+                            sender.sendRichMessage(Confs.tl().commands().generic().getTeleportFailed());
+                        }
+                    });
                 }, delay);
     }
 }

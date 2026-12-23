@@ -195,7 +195,7 @@ public class ListenEnterExit implements Listener {
                     if (target == null) {
                         target = this.plugin.getServer().getWorlds().getFirst().getSpawnLocation();
                     }
-                    this.plugin.teleport(player, target).thenAccept(success -> {
+                    this.plugin.teleport(player, target, success -> {
                         if (success) {
                             me.sendRichMessage(Confs.tl().factionEvents().getTeleportedOnJoin(),
                                     Placeholder.unparsed("relation", relation.translation()));

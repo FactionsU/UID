@@ -2,6 +2,7 @@ package dev.kitteh.factions.command;
 
 import dev.kitteh.factions.FPlayer;
 import dev.kitteh.factions.Faction;
+import dev.kitteh.factions.Participator;
 import dev.kitteh.factions.config.Confs;
 import dev.kitteh.factions.integration.Econ;
 import dev.kitteh.factions.permissible.PermissibleActions;
@@ -66,6 +67,20 @@ public interface Sender {
                 return Econ.hasAtLeast(fPlayer, cost, toDoThis);
             }
         }
+
+        @Override
+        default @Nullable Runnable prepareCommandCharge(double cost, String toDoThis, String forDoingThis) {
+            if (!Econ.shouldBeUsed() || cost == 0.0 || this.fPlayer().adminBypass()) {
+                return () -> {
+                };
+            }
+            FPlayer fPlayer = this.fPlayer();
+            Participator payer = Confs.main().economy().isBankEnabled() && Confs.main().economy().isBankFactionPaysCosts() && fPlayer.hasFaction() && fPlayer.faction().hasAccess(fPlayer, PermissibleActions.ECONOMY, fPlayer.lastStoodAt()) ? fPlayer.faction() : fPlayer;
+            if (!Econ.hasAtLeast(payer, cost, toDoThis)) {
+                return null;
+            }
+            return () -> Econ.modifyMoney(payer, -cost, toDoThis, forDoingThis);
+        }
     }
 
     interface Console extends Sender {
@@ -113,6 +128,15 @@ public interface Sender {
 
     default boolean payForCommand(double cost, String toDoThis, String forDoingThis) {
         return true;
+    }
+
+    /// Decides who pays for a command that is only charged once it has succeeded.
+    ///
+    /// @return an action that charges the payer, or null if they can't afford it
+    @ApiStatus.Internal
+    default @Nullable Runnable prepareCommandCharge(double cost, String toDoThis, String forDoingThis) {
+        return () -> {
+        };
     }
 
 }

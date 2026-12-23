@@ -88,7 +88,8 @@ public class CmdWarp implements Cmd {
             return;
         }
         // Check transaction AFTER password check.
-        if (!transact(sender, commandSender)) {
+        var econTl = Confs.tl().economy().actions();
+        if (!commandSender.canAffordCommand(Confs.main().economy().getCostWarp(), econTl.getWarpTo())) {
             return;
         }
         final FPlayer fPlayer = sender;
@@ -98,9 +99,16 @@ public class CmdWarp implements Cmd {
         WarmUpUtil.process(sender, WarmUpUtil.Warmup.WARP, Mini.parse(tl.getWarmup(), sender, Placeholder.unparsed("warp", warpName), Placeholder.unparsed("seconds", String.valueOf(delay))), () -> {
             Player player = Bukkit.getPlayer(uuid);
             if (destination == faction.warp(warpName) && player != null) {
-                AbstractFactionsPlugin.instance().teleport(player, destination.asLocation()).thenAccept(success -> {
+                Runnable charge = commandSender.prepareCommandCharge(Confs.main().economy().getCostWarp(), econTl.getWarpTo(), econTl.getWarpFor());
+                if (charge == null) {
+                    return;
+                }
+                AbstractFactionsPlugin.instance().teleport(player, destination.asLocation(), success -> {
                     if (success) {
                         fPlayer.sendRichMessage(tl.getWarped(), Placeholder.unparsed("warp", warpName));
+                        charge.run();
+                    } else {
+                        fPlayer.sendRichMessage(Confs.tl().commands().generic().getTeleportFailed());
                     }
                 });
             }
@@ -109,9 +117,5 @@ public class CmdWarp implements Cmd {
 
     private void menu(Sender sender, Faction faction) {
         sender.sendRichMessage(String.join(", ", faction.warps().keySet()));
-    }
-
-    private static boolean transact(FPlayer player, Sender sender) {
-        return player.adminBypass() || sender.payForCommand(Confs.main().economy().getCostWarp(), Confs.tl().economy().actions().getWarpTo(), Confs.tl().economy().actions().getWarpFor());
     }
 }

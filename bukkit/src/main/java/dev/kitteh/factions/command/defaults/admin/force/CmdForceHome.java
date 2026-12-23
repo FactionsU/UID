@@ -50,10 +50,12 @@ public class CmdForceHome implements Cmd {
                 if (tpEvent.isCancelled()) {
                     return;
                 }
-                AbstractFactionsPlugin.instance().teleport(target.asPlayer(), destination).thenAccept(success -> {
+                AbstractFactionsPlugin.instance().teleport(target.asPlayer(), destination, success -> {
                     if (success) {
                         sender.sendRichMessage(tl.getSuccess(), FPlayerResolver.of("player", target));
                         target.sendRichMessage(tl.getSuccessNotice());
+                    } else {
+                        sender.sendRichMessage(tl.getFailed(), FPlayerResolver.of("player", target));
                     }
                 });
 

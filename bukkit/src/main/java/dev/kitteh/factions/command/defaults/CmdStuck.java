@@ -65,7 +65,7 @@ public class CmdStuck implements Cmd {
                 return;
             }
 
-            if (!context.sender().payForCommand(Confs.main().economy().getCostStuck(), econTl.getStuckTo(), econTl.getStuckFor())) {
+            if (!context.sender().canAffordCommand(Confs.main().economy().getCostStuck(), econTl.getStuckTo())) {
                 return;
             }
 
@@ -94,19 +94,34 @@ public class CmdStuck implements Cmd {
 
                                 Faction faction = board.factionAt(chunk);
                                 if (faction.isWilderness()) {
+                                    this.found = true;
+                                    Runnable charge = context.sender().prepareCommandCharge(Confs.main().economy().getCostStuck(), econTl.getStuckTo(), econTl.getStuckFor());
+                                    if (charge == null) {
+                                        return false;
+                                    }
                                     int cx = FLocation.chunkToBlock(chunk.x());
                                     int cz = FLocation.chunkToBlock(chunk.z());
                                     int y = world.getHighestBlockYAt(cx, cz) + 1; // On top of the block, not in it
                                     Location tp = new Location(world, cx + 0.5, y, cz + 0.5);
-                                    sender.sendRichMessage(tl.getTeleport(),
-                                            Placeholder.unparsed("x", String.valueOf(tp.getBlockX())),
-                                            Placeholder.unparsed("y", String.valueOf(tp.getBlockY())),
-                                            Placeholder.unparsed("z", String.valueOf(tp.getBlockZ())));
-                                    if (!ExternalChecks.tryTeleport(player, tp)) {
-                                        AbstractFactionsPlugin.instance().teleport(player, tp);
+                                    Runnable teleported = () -> {
+                                        sender.sendRichMessage(tl.getTeleport(),
+                                                Placeholder.unparsed("x", String.valueOf(tp.getBlockX())),
+                                                Placeholder.unparsed("y", String.valueOf(tp.getBlockY())),
+                                                Placeholder.unparsed("z", String.valueOf(tp.getBlockZ())));
+                                        charge.run();
+                                    };
+                                    if (ExternalChecks.tryTeleport(player, tp)) {
+                                        teleported.run();
+                                    } else {
+                                        AbstractFactionsPlugin.instance().teleport(player, tp, success -> {
+                                            if (success) {
+                                                teleported.run();
+                                            } else {
+                                                sender.sendRichMessage(Confs.tl().commands().generic().getTeleportFailed());
+                                            }
+                                        });
                                         AbstractFactionsPlugin.instance().debug("/f stuck used regular teleport, not essentials!");
                                     }
-                                    this.found = true;
                                     return false; // Calls finish()
                                 }
                                 return true;
