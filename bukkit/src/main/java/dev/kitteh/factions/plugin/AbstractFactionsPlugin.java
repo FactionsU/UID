@@ -220,6 +220,8 @@ public abstract class AbstractFactionsPlugin extends JavaPlugin implements Facti
             Worldguard.onLoad();
         } catch (Exception ignored) {
             // eh
+        } catch (LinkageError e) {
+            this.getLogger().log(Level.WARNING, "Failed to register flags with WorldGuard", e);
         }
         try {
             Class<?> nameAndIdClass = Class.forName("net.minecraft.server.players.NameAndId");
