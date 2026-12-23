@@ -62,8 +62,14 @@ public class PermSelectorRegistry {
     public static PermSelector createOrThrow(String input) {
         String[] split = input.split(":", 2);
         PermSelector.Descriptor descriptor = getDescriptor(split[0]);
-        if (split.length < 2 || descriptor == null) {
-            throw new IllegalArgumentException(split.length < 2 ? "Missing ':'" : "Unknown selector");
+        if (split.length < 2) {
+            if (descriptor != null && descriptor.acceptsEmpty()) {
+                return descriptor.create("");
+            }
+            throw new IllegalArgumentException("Missing ':'");
+        }
+        if (descriptor == null) {
+            throw new IllegalArgumentException("Unknown selector");
         }
         return descriptor.create(split[1]);
     }
