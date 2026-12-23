@@ -4,7 +4,7 @@ import dev.kitteh.factions.command.Cloudy;
 import dev.kitteh.factions.command.Cmd;
 import dev.kitteh.factions.command.Sender;
 import dev.kitteh.factions.config.Confs;
-import dev.kitteh.factions.plugin.Instances;
+import dev.kitteh.factions.plugin.AbstractFactionsPlugin;
 import dev.kitteh.factions.util.Permission;
 import dev.kitteh.factions.util.TriConsumer;
 import org.incendo.cloud.Command;
@@ -27,10 +27,7 @@ public class CmdSaveAll implements Cmd {
     }
 
     private void handle(CommandContext<Sender> context) {
-        Instances.PLAYERS.forceSave(false);
-        Instances.FACTIONS.forceSave(false);
-        Instances.BOARD.forceSave(false);
-        Instances.UNIVERSE.forceSave(false);
-        context.sender().sendRichMessage(Confs.tl().commands().admin().saveAll().getSuccess());
+        var tl = Confs.tl().commands().admin().saveAll();
+        context.sender().sendRichMessage(AbstractFactionsPlugin.instance().saveAll(false) ? tl.getSuccess() : tl.getFailed());
     }
 }

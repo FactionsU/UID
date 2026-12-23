@@ -1,7 +1,7 @@
 package dev.kitteh.factions.data;
 
 import dev.kitteh.factions.FactionsPlugin;
-import dev.kitteh.factions.plugin.Instances;
+import dev.kitteh.factions.plugin.AbstractFactionsPlugin;
 import org.jetbrains.annotations.ApiStatus;
 
 @ApiStatus.Internal
@@ -21,10 +21,7 @@ public class SaveTask implements Runnable {
         }
         running = true;
         try {
-            Instances.PLAYERS.forceSave(false);
-            Instances.FACTIONS.forceSave(false);
-            Instances.BOARD.forceSave(false);
-            Instances.UNIVERSE.forceSave(false);
+            AbstractFactionsPlugin.instance().saveAll(false);
         } finally {
             running = false;
         }

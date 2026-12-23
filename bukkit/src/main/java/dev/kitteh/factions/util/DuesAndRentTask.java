@@ -17,7 +17,6 @@ import dev.kitteh.factions.event.FactionEvent;
 import dev.kitteh.factions.integration.Econ;
 import dev.kitteh.factions.permissible.Role;
 import dev.kitteh.factions.plugin.AbstractFactionsPlugin;
-import dev.kitteh.factions.plugin.Instances;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
@@ -86,10 +85,7 @@ public class DuesAndRentTask implements Runnable {
         @Override
         public void run() {
             if (this.collectUntil(System.nanoTime() + budgetNanos())) {
-                Instances.PLAYERS.forceSave(false);
-                Instances.FACTIONS.forceSave(false);
-                Instances.BOARD.forceSave(false);
-                Instances.UNIVERSE.forceSave(false);
+                AbstractFactionsPlugin.instance().saveAll(false);
                 this.stop();
             }
         }

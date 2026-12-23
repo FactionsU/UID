@@ -1008,9 +1008,14 @@ public class TranslationsConfig {
                 }
 
                 private String success = "<info>Saving data!";
+                private String failed = "<negative>Some data could not be saved. Check the server log.";
 
                 public String getSuccess() {
                     return success;
+                }
+
+                public String getFailed() {
+                    return failed;
                 }
             }
 

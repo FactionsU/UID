@@ -799,10 +799,7 @@ public abstract class AbstractFactionsPlugin extends JavaPlugin implements Facti
 
         // only save data if plugin actually loaded successfully
         if (loadSuccessful) {
-            this.saveOnDisable("factions", () -> Instances.FACTIONS.forceSave(true));
-            this.saveOnDisable("players", () -> Instances.PLAYERS.forceSave(true));
-            this.saveOnDisable("claims", () -> Instances.BOARD.forceSave(true));
-            this.saveOnDisable("universe", () -> Instances.UNIVERSE.forceSave(true));
+            this.saveAll(true);
         }
         if (this.luckPermsSetup) {
             LuckPerms.shutdown(this);
@@ -811,11 +808,24 @@ public abstract class AbstractFactionsPlugin extends JavaPlugin implements Facti
         log("Disabled");
     }
 
-    private void saveOnDisable(String name, Runnable save) {
+    /// Saves all data. If one kind of data fails, that is logged and the rest are still saved.
+    ///
+    /// @return true if nothing failed, not counting writes that are still running
+    public boolean saveAll(boolean sync) {
+        boolean saved = this.save("factions", () -> Instances.FACTIONS.forceSave(sync));
+        saved &= this.save("players", () -> Instances.PLAYERS.forceSave(sync));
+        saved &= this.save("claims", () -> Instances.BOARD.forceSave(sync));
+        saved &= this.save("universe", () -> Instances.UNIVERSE.forceSave(sync));
+        return saved;
+    }
+
+    private boolean save(String name, Runnable save) {
         try {
             save.run();
+            return true;
         } catch (Throwable t) {
             this.getLogger().log(Level.SEVERE, "Failed to save " + name + " data", t);
+            return false;
         }
     }
 
