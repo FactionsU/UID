@@ -798,16 +798,24 @@ public abstract class AbstractFactionsPlugin extends JavaPlugin implements Facti
 
         // only save data if plugin actually loaded successfully
         if (loadSuccessful) {
-            Instances.FACTIONS.forceSave(true);
-            Instances.PLAYERS.forceSave(true);
-            Instances.BOARD.forceSave(true);
-            Instances.UNIVERSE.forceSave(true);
+            this.saveOnDisable("factions", () -> Instances.FACTIONS.forceSave(true));
+            this.saveOnDisable("players", () -> Instances.PLAYERS.forceSave(true));
+            this.saveOnDisable("claims", () -> Instances.BOARD.forceSave(true));
+            this.saveOnDisable("universe", () -> Instances.UNIVERSE.forceSave(true));
         }
         if (this.luckPermsSetup) {
             LuckPerms.shutdown(this);
         }
         ContextManager.shutdown();
         log("Disabled");
+    }
+
+    private void saveOnDisable(String name, Runnable save) {
+        try {
+            save.run();
+        } catch (Throwable t) {
+            this.getLogger().log(Level.SEVERE, "Failed to save " + name + " data", t);
+        }
     }
 
     public void startAutoLeaveTask(boolean restartIfRunning) {
