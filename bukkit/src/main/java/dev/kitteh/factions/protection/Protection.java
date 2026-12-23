@@ -562,7 +562,7 @@ public final class Protection {
             return true;
         }
 
-        if (locFaction.isWarZone() && facConf.protection().isWarZoneFriendlyFire()) {
+        if (locFaction.isWarZone() && defLocFaction.isWarZone() && facConf.protection().isWarZoneFriendlyFire()) {
             return false;
         }
 
