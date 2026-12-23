@@ -206,7 +206,7 @@ public class ListenDamage implements Listener {
             if (damager instanceof Player) {
                 cancelWarmup((Player) damager);
                 if ((playerHurt && Confs.main().commands().fly().isDisableOnHurtingPlayers()) ||
-                        (!playerHurt && Confs.main().commands().fly().isDisableOnHurtingMobs())) {
+                        (!playerHurt && disablesFlightWhenHurt(damagee))) {
                     cancelFFly((Player) damager);
                 }
             }
@@ -220,6 +220,13 @@ public class ListenDamage implements Listener {
                 cancelFFly(player);
             }
         }
+    }
+
+    private boolean disablesFlightWhenHurt(Entity mob) {
+        var fly = Confs.main().commands().fly();
+        return fly.isDisableOnHurtingMobs() &&
+                !fly.getKeepOnHurtingMobTypes().contains(mob.getType()) &&
+                fly.getKeepOnHurtingMobsWithKeys().stream().noneMatch(mob.getPersistentDataContainer()::has);
     }
 
     private void cancelFFly(Player player) {
