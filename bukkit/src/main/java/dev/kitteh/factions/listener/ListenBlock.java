@@ -349,7 +349,7 @@ public class ListenBlock implements Listener {
         if (event.getCause() == HangingBreakEvent.RemoveCause.EXPLOSION || (event.getCause() == HangingBreakEvent.RemoveCause.ENTITY && event instanceof HangingBreakByEntityEvent && ((HangingBreakByEntityEvent) event).getRemover() instanceof Creeper)) {
             Location loc = event.getEntity().getLocation();
             Faction faction = new FLocation(loc).faction();
-            if (faction.noExplosionsInTerritory()) {
+            if (faction.noExplosionsInTerritory() || (faction.isPeaceful() && Confs.main().factions().specialCase().isPeacefulTerritoryDisableBoom())) {
                 // faction is peaceful and has explosions set to disabled
                 event.setCancelled(true);
                 return;
