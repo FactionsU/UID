@@ -80,13 +80,15 @@ public class CmdSetPerm implements Cmd {
             manager.command(permBuilder.handler(this::handleList));
 
             List<String> addAliases = new ArrayList<>(tl.add().getAliases());
-            manager.command(
-                    permBuilder.literal(addAliases.removeFirst(), addAliases.toArray(new String[0]))
-                            .optional("selector", StringParser.quotedStringParser())
-                            .optional("perm", StringParser.stringParser())
-                            .optional("allowdeny", StringParser.stringParser())
-                            .handler(this::handleAdd)
-            );
+            Command.Builder<Sender> addBuilder = permBuilder.literal(addAliases.removeFirst(), addAliases.toArray(new String[0]))
+                    .handler(this::handleAdd);
+            manager.command(addBuilder);
+            addBuilder = addBuilder.required("selector", StringParser.quotedStringParser());
+            manager.command(addBuilder);
+            addBuilder = addBuilder.required("perm", StringParser.stringParser());
+            manager.command(addBuilder);
+            addBuilder = addBuilder.required("allowdeny", StringParser.stringParser());
+            manager.command(addBuilder);
 
             List<String> listAliases = new ArrayList<>(tl.list().getAliases());
             manager.command(permBuilder.literal(listAliases.removeFirst(), listAliases.toArray(new String[0])).handler(this::handleList));
