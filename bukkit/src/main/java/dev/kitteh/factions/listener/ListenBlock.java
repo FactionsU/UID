@@ -4,6 +4,7 @@ import dev.kitteh.factions.FLocation;
 import dev.kitteh.factions.FPlayer;
 import dev.kitteh.factions.FPlayers;
 import dev.kitteh.factions.Faction;
+import dev.kitteh.factions.Factions;
 import dev.kitteh.factions.config.Confs;
 import dev.kitteh.factions.config.file.MainConfig;
 import dev.kitteh.factions.permissible.PermissibleActions;
@@ -12,8 +13,11 @@ import dev.kitteh.factions.protection.Protection;
 import dev.kitteh.factions.upgrade.Upgrades;
 import dev.kitteh.factions.util.MiscUtil;
 import dev.kitteh.factions.util.WorldUtil;
+import org.bukkit.GameRule;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Directional;
 import org.bukkit.block.data.Waterlogged;
@@ -21,6 +25,7 @@ import org.bukkit.entity.Creeper;
 import org.bukkit.entity.Enderman;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.FallingBlock;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Silverfish;
 import org.bukkit.entity.Wither;
@@ -28,24 +33,35 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockBurnEvent;
 import org.bukkit.event.block.BlockDamageEvent;
 import org.bukkit.event.block.BlockDispenseEvent;
+import org.bukkit.event.block.BlockFertilizeEvent;
 import org.bukkit.event.block.BlockFormEvent;
 import org.bukkit.event.block.BlockFromToEvent;
+import org.bukkit.event.block.BlockIgniteEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.BlockSpreadEvent;
 import org.bukkit.event.block.EntityBlockFormEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
+import org.bukkit.event.entity.EntitySpawnEvent;
 import org.bukkit.event.hanging.HangingBreakByEntityEvent;
 import org.bukkit.event.hanging.HangingBreakEvent;
 import org.bukkit.event.hanging.HangingPlaceEvent;
+import org.bukkit.event.world.StructureGrowEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Set;
 
 public class ListenBlock implements Listener {
     private final AbstractFactionsPlugin plugin;
+    private final NamespacedKey fallingFromKey;
 
     public ListenBlock(AbstractFactionsPlugin plugin) {
         this.plugin = plugin;
+        this.fallingFromKey = new NamespacedKey(plugin, "falling_from_faction");
     }
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
@@ -211,6 +227,82 @@ public class ListenBlock implements Listener {
     }
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    public void onBlockIgnite(BlockIgniteEvent event) {
+        if (!WorldUtil.isEnabled(event.getBlock())) {
+            return;
+        }
+
+        if (event.getIgnitingBlock() instanceof Block from && denySpread(from, event.getBlock(), event.getPlayer())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    public void onBlockBurn(BlockBurnEvent event) {
+        if (!WorldUtil.isEnabled(event.getBlock())) {
+            return;
+        }
+
+        if (event.getIgnitingBlock() instanceof Block from && denySpread(from, event.getBlock(), null)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    public void onBlockSpread(BlockSpreadEvent event) {
+        if (!WorldUtil.isEnabled(event.getBlock())) {
+            return;
+        }
+
+        if (denySpread(event.getSource(), event.getBlock(), null)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    public void onBlockFertilize(BlockFertilizeEvent event) {
+        if (!WorldUtil.isEnabled(event.getBlock())) {
+            return;
+        }
+
+        event.getBlocks().removeIf(state -> denySpread(event.getBlock(), state.getBlock(), event.getPlayer()));
+    }
+
+    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    public void onStructureGrow(StructureGrowEvent event) {
+        Block from = event.getLocation().getBlock();
+        if (!WorldUtil.isEnabled(from)) {
+            return;
+        }
+
+        event.getBlocks().removeIf(state -> denySpread(from, state.getBlock(), event.getPlayer()));
+    }
+
+    private static boolean denySpread(Block from, Block to, @Nullable Player player) {
+        FLocation start = new FLocation(from);
+        FLocation end = new FLocation(to);
+        return !start.equals(end) && denySpread(start.faction(), end.faction(), to, player);
+    }
+
+    private static boolean denySpread(Faction from, Faction into, Block to, @Nullable Player player) {
+        if (from == into || !(into.isSafeZone() || into.isWarZone())) {
+            return false;
+        }
+        if (player != null) {
+            return Protection.denyBuildOrDestroyBlock(player, to, PermissibleActions.BUILD, false);
+        }
+        MainConfig.Factions.Protection protection = Confs.main().factions().protection();
+        return into.isSafeZone() ? protection.isSafeZoneDenyBuild() : protection.isWarZoneDenyBuild();
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onFallingBlockSpawn(EntitySpawnEvent event) {
+        if (event.getEntity() instanceof FallingBlock falling && WorldUtil.isEnabled(falling)) {
+            falling.getPersistentDataContainer().set(this.fallingFromKey, PersistentDataType.INTEGER, new FLocation(event.getLocation()).faction().id());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onBlockForm(BlockFormEvent event) {
         if (!WorldUtil.isEnabled(event.getBlock())) {
             return;
@@ -326,6 +418,17 @@ public class ListenBlock implements Listener {
             case Wither ignored -> {
                 if (Protection.denyExplode(entity, new FLocation(loc))) {
                     event.setCancelled(true);
+                }
+            }
+            case FallingBlock falling -> {
+                Integer from = falling.getPersistentDataContainer().get(this.fallingFromKey, PersistentDataType.INTEGER);
+                if (from != null && denySpread(Factions.factions().get(from) instanceof Faction faction ? faction : Factions.factions().wilderness(), new FLocation(loc).faction(), event.getBlock(), null)) {
+                    event.setCancelled(true);
+                    Material material = falling.getBlockData().getMaterial();
+                    GameRule<?> entityDrops = Registry.GAME_RULE.get(NamespacedKey.minecraft("entity_drops"));
+                    if (falling.getDropItem() && material.isItem() && entityDrops != null && Boolean.TRUE.equals(falling.getWorld().getGameRuleValue(entityDrops))) {
+                        falling.getWorld().dropItem(falling.getLocation(), new ItemStack(material));
+                    }
                 }
             }
             default -> {
