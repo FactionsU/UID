@@ -15,6 +15,7 @@ import dev.kitteh.factions.util.WorldUtil;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.Directional;
 import org.bukkit.block.data.Waterlogged;
 import org.bukkit.entity.Creeper;
 import org.bukkit.entity.Enderman;
@@ -37,7 +38,6 @@ import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.hanging.HangingBreakByEntityEvent;
 import org.bukkit.event.hanging.HangingBreakEvent;
 import org.bukkit.event.hanging.HangingPlaceEvent;
-import org.bukkit.material.Directional;
 
 import java.util.Set;
 
@@ -129,7 +129,7 @@ public class ListenBlock implements Listener {
 
         Material material = event.getItem().getType();
         FLocation start = new FLocation(event.getBlock());
-        FLocation end = new FLocation(event.getBlock().getRelative(((Directional) event.getBlock().getState().getData()).getFacing())); // ((Dispenser) event.getBlock().getBlockData()).getFacing()
+        FLocation end = new FLocation(event.getBlock().getRelative(((Directional) event.getBlock().getBlockData()).getFacing()));
         if (start.equals(end)) {
             return;
         }
