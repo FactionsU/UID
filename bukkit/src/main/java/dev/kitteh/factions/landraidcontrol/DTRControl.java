@@ -90,7 +90,7 @@ public final class DTRControl implements LandRaidControl {
     public boolean canKick(FPlayer toKick, FPlayer playerAttempting) {
         if (toKick.faction().isNormal()) {
             Faction faction = toKick.faction();
-            if (!Confs.main().commands().kick().isAllowKickInEnemyTerritory() &&
+            if (toKick.isOnline() && !Confs.main().commands().kick().isAllowKickInEnemyTerritory() &&
                     Board.board().factionAt(toKick.lastStoodAt()).relationTo(faction) == Relation.ENEMY) {
                 playerAttempting.sendRichMessage(Confs.tl().commands().kick().getEnemyTerritory());
                 return false;
