@@ -12,6 +12,7 @@ import dev.kitteh.factions.util.MiscUtil;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Color;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.EntityType;
 import org.bukkit.event.entity.CreatureSpawnEvent;
@@ -129,6 +130,18 @@ public class MainConfig {
             private boolean disableOnGenericDamage = false;
             @Comment("Should flight be disabled if the player has hurt mobs?")
             private boolean disableOnHurtingMobs = true;
+            @Comment("""
+                    Entity types that do not disable flight when hurt, even if disableOnHurtingMobs is true
+                    https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/entity/EntityType.html""")
+            private Set<String> keepOnHurtingMobTypes = new HashSet<>();
+            @WipeOnReload
+            private transient Set<EntityType> keepOnHurtingMobTypesType;
+            @Comment("""
+                    Persistent data keys (namespace:key), set on mobs by other plugins
+                    Hurting a mob that has one of them does not disable flight, even if disableOnHurtingMobs is true""")
+            private Set<String> keepOnHurtingMobsWithKeys = new HashSet<>();
+            @WipeOnReload
+            private transient Set<NamespacedKey> keepOnHurtingMobsWithKeysKey;
             @Comment("Should flight be disabled if the player has hurt players?")
             private boolean disableOnHurtingPlayers = true;
             @Comment("Should players lose flight status while autoclaiming into territory they cannot fly in?")
@@ -168,6 +181,20 @@ public class MainConfig {
 
             public boolean isDisableOnHurtingMobs() {
                 return disableOnHurtingMobs;
+            }
+
+            public Set<EntityType> getKeepOnHurtingMobTypes() {
+                if (keepOnHurtingMobTypesType == null) {
+                    keepOnHurtingMobTypesType = MiscUtil.typeSetFromStringSet(keepOnHurtingMobTypes, MiscUtil.ENTITY_TYPE_FUNCTION);
+                }
+                return keepOnHurtingMobTypesType;
+            }
+
+            public Set<NamespacedKey> getKeepOnHurtingMobsWithKeys() {
+                if (keepOnHurtingMobsWithKeysKey == null) {
+                    keepOnHurtingMobsWithKeysKey = MiscUtil.typeSetFromStringSet(keepOnHurtingMobsWithKeys, NamespacedKey::fromString);
+                }
+                return keepOnHurtingMobsWithKeysKey;
             }
 
             public boolean isDisableOnHurtingPlayers() {
