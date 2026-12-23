@@ -17,9 +17,11 @@ import dev.kitteh.factions.listener.ListenTiming;
 import dev.kitteh.factions.scoreboard.BufferedObjective;
 import dev.kitteh.factions.scoreboard.FTeamWrapper;
 import dev.kitteh.factions.util.ComponentDispatcher;
+import dev.kitteh.factions.util.SmokeUtil;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import net.kyori.adventure.title.Title;
+import org.bukkit.Effect;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -68,6 +70,7 @@ public class FactionsPluginPaper extends AbstractFactionsPlugin {
                 team.suffix(component);
             }
         };
+        SmokeUtil.smokeConsumer = (location, direction) -> location.getWorld().playEffect(location, Effect.SMOKE_SHOOT, direction);
     }
 
     private interface PaperSender extends Sender {

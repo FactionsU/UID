@@ -6,6 +6,7 @@ import org.jetbrains.annotations.ApiStatus;
 
 import java.util.Collection;
 import java.util.Random;
+import java.util.function.ObjIntConsumer;
 
 // -----------------------------
 // Smoke Directions 
@@ -27,11 +28,13 @@ public class SmokeUtil {
 
     public static final Random random = new Random();
 
+    public static ObjIntConsumer<Location> smokeConsumer = (location, direction) -> location.getWorld().playEffect(location, Effect.SMOKE, direction);
+
     public static void spawnSingle(Location location, int direction) {
         if (location == null || location.getWorld() == null) {
             return;
         }
-        location.getWorld().playEffect(location.clone(), Effect.SMOKE, direction);
+        smokeConsumer.accept(location.clone(), direction);
     }
 
     public static void spawnSingleRandom(Location location) {
