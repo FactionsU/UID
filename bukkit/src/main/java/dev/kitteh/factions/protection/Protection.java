@@ -13,6 +13,7 @@ import dev.kitteh.factions.permissible.Relation;
 import dev.kitteh.factions.plugin.AbstractFactionsPlugin;
 import dev.kitteh.factions.tagresolver.FPlayerResolver;
 import dev.kitteh.factions.tagresolver.FactionResolver;
+import dev.kitteh.factions.util.MiscUtil;
 import dev.kitteh.factions.util.Permission;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -383,7 +384,7 @@ public final class Protection {
 
             if (notify) {
                 me.sendRichMessage(Confs.tl().protection().denied().getUseWilderness(),
-                        Placeholder.component("thing", Component.translatable(material.getTranslationKey())));
+                        Placeholder.component("thing", Component.translatable(MiscUtil.translationKey(material))));
             }
 
             return true;
@@ -394,7 +395,7 @@ public final class Protection {
 
             if (notify) {
                 me.sendRichMessage(Confs.tl().protection().denied().getUseSafezone(),
-                        Placeholder.component("thing", Component.translatable(material.getTranslationKey())));
+                        Placeholder.component("thing", Component.translatable(MiscUtil.translationKey(material))));
             }
 
             return true;
@@ -405,7 +406,7 @@ public final class Protection {
 
             if (notify) {
                 me.sendRichMessage(Confs.tl().protection().denied().getUseWarzone(),
-                        Placeholder.component("thing", Component.translatable(material.getTranslationKey())));
+                        Placeholder.component("thing", Component.translatable(MiscUtil.translationKey(material))));
             }
 
             return true;
@@ -415,7 +416,7 @@ public final class Protection {
             if (notify) {
                 me.sendRichMessage(Confs.tl().protection().denied().getUseTerritory(),
                         FactionResolver.of(otherFaction),
-                        Placeholder.component("thing", Component.translatable(material.getTranslationKey())));
+                        Placeholder.component("thing", Component.translatable(MiscUtil.translationKey(material))));
             }
             return true;
         }

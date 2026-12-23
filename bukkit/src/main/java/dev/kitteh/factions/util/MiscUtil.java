@@ -28,6 +28,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -67,6 +68,11 @@ public class MiscUtil {
             }
         }
         return Collections.unmodifiableSet(typeSet);
+    }
+
+    public static String translationKey(Material material) {
+        String key = material.getItemTranslationKey();
+        return key != null ? key : Objects.requireNonNull(material.getBlockTranslationKey());
     }
 
     public static @Nullable Block otherChestHalf(Block block) {
