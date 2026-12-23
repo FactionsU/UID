@@ -2,6 +2,7 @@ package dev.kitteh.factions.data;
 
 import dev.kitteh.factions.FPlayer;
 import dev.kitteh.factions.FPlayers;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NullMarked;
 
@@ -23,7 +24,22 @@ public abstract class MemoryFPlayers implements FPlayers {
 
     @Override
     public FPlayer get(UUID id) {
-        return fPlayers.computeIfAbsent(id, this::constructNewFPlayer);
+        FPlayer fPlayer = fPlayers.get(id);
+        if (fPlayer != null) {
+            return fPlayer;
+        }
+        FPlayer created = this.constructNewFPlayer(id);
+        fPlayer = fPlayers.putIfAbsent(id, created);
+        if (fPlayer != null) {
+            return fPlayer;
+        }
+        if (created.faction() instanceof MemoryFaction faction) {
+            faction.addMember(created);
+        }
+        if (created.asPlayer() instanceof Player player) {
+            player.updateCommands();
+        }
+        return created;
     }
 
     @Override

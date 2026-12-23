@@ -30,6 +30,7 @@ public class CmdReload implements Cmd {
     private void handle(CommandContext<Sender> context) {
         long timeInitStart = System.currentTimeMillis();
         AbstractFactionsPlugin.instance().configManager().loadConfigs();
+        Confs.perms().cacheSelectors();
 
         context.sender().sendRichMessage(Confs.tl().commands().admin().reload().getSuccess(),
                 Placeholder.parsed("millis", String.valueOf(System.currentTimeMillis() - timeInitStart)));

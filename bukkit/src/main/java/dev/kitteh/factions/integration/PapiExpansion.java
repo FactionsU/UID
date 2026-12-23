@@ -169,7 +169,7 @@ public class PapiExpansion extends PlaceholderExpansion implements Relational {
             }
             case "faction_maxclaims" -> (fPlayer.hasFaction() || territory) ? String.valueOf(FactionsPlugin.instance().landRaidControl().landLimit(faction)) : "";
             case "faction_description" -> faction.description();
-            case "faction_claims" -> String.valueOf(faction.claims().size());
+            case "faction_claims" -> String.valueOf(faction.claimCount());
             case "faction_founded" -> Confs.tl().placeholders().datesAndTimes().formatFactionCreationDate(faction.founded());
             case "faction_joining" -> (faction.open() ? Confs.tl().placeholders().misc().getJoinOpen() : Confs.tl().placeholders().misc().getJoinInvite());
             case "faction_peaceful" -> faction.isPeaceful() ? LegacyCruft.getLegacyString(Confs.tl().colors().relations().getPeaceful()) + Confs.tl().placeholders().misc().getPeaceful() : "";

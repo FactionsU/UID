@@ -193,6 +193,9 @@ public final class DTRControl implements LandRaidControl {
     }
 
     public void updateDTR(Faction faction, int minusPlayer) {
+        if (!Bukkit.isPrimaryThread()) {
+            return;
+        }
         long now = System.currentTimeMillis();
         if (faction.dtrFrozenUntil() > now) {
             // Not yet time to regen

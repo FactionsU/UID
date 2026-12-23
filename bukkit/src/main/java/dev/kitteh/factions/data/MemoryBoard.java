@@ -20,8 +20,6 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArraySet;
 import it.unimi.dsi.fastutil.longs.LongList;
 import it.unimi.dsi.fastutil.longs.LongSet;
-import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.event.HoverEvent;
@@ -41,6 +39,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -48,7 +47,7 @@ import java.util.stream.Collectors;
 @ApiStatus.Internal
 @NullMarked
 public abstract class MemoryBoard implements Board {
-    protected Object2ObjectMap<String, WorldTracker> worldTrackers = new Object2ObjectOpenHashMap<>();
+    protected ConcurrentHashMap<String, WorldTracker> worldTrackers = new ConcurrentHashMap<>();
 
     protected WorldTracker getAndCreate(String world) {
         return this.worldTrackers.computeIfAbsent(world, _ -> new WorldTracker(world));
@@ -70,7 +69,7 @@ public abstract class MemoryBoard implements Board {
     }
 
     private void setIdAt(int id, FLocation flocation) {
-        unclaim(flocation);
+        this.prepareUnclaim(flocation);
 
         this.getAndCreate(flocation.worldName()).addClaim(id, flocation);
     }
@@ -86,6 +85,16 @@ public abstract class MemoryBoard implements Board {
 
     @Override
     public void unclaim(FLocation location) {
+        this.prepareUnclaim(location);
+
+        WorldTracker tracker = worldTrackers.get(location.worldName());
+        //noinspection ConstantValue
+        if (tracker != null) {
+            tracker.removeClaim(location);
+        }
+    }
+
+    private void prepareUnclaim(FLocation location) {
         Objects.requireNonNull(location);
         Faction faction = factionAt(location);
         faction.warps().values().removeIf(location::contains);
@@ -107,12 +116,6 @@ public abstract class MemoryBoard implements Board {
         // Clear zone
         if (faction.isNormal()) {
             faction.zones().set(faction.zones().main(), location);
-        }
-
-        WorldTracker tracker = worldTrackers.get(location.worldName());
-        //noinspection ConstantValue
-        if (tracker != null) {
-            tracker.removeClaim(location);
         }
     }
 

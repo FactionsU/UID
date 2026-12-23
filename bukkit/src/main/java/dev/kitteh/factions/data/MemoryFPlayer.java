@@ -34,6 +34,7 @@ import dev.kitteh.factions.util.Mini;
 import dev.kitteh.factions.util.Permission;
 import dev.kitteh.factions.util.WarmUpUtil;
 import dev.kitteh.factions.util.WorldUtil;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -62,6 +63,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
@@ -127,7 +129,7 @@ public abstract class MemoryFPlayer implements FPlayer {
     protected transient long lastFrostwalkerMessage;
     protected transient boolean shouldTakeFallDamage = true;
     protected transient @Nullable OfflinePlayer offlinePlayer;
-    protected transient Set<String> bannedBy = new HashSet<>();
+    protected transient volatile Set<String> bannedBy = Set.of();
 
     public void cleanupDeserialization() {
         this.shouldTakeFallDamage = true;
@@ -137,11 +139,12 @@ public abstract class MemoryFPlayer implements FPlayer {
             this.titleMM = MiniMessage.miniMessage().serialize(this.titleComponent);
         }
         this.title = null;
-        this.bannedBy = new HashSet<>();
+        Set<String> banning = new ObjectOpenHashSet<>();
         for (Faction faction : Factions.factions().all()) {
             if (!faction.isBanned(this)) continue;
-            this.bannedBy.add(String.valueOf(faction.id()));
+            banning.add(String.valueOf(faction.id()));
         }
+        this.bannedBy = Collections.unmodifiableSet(banning);
         //noinspection ConstantValue
         if (this.missedDuesDates == null) {
             this.missedDuesDates = new ArrayList<>();
@@ -164,6 +167,9 @@ public abstract class MemoryFPlayer implements FPlayer {
     public Faction faction() {
         Faction faction = Factions.factions().get(this.factionId);
         if (faction == null) {
+            if (!Bukkit.isPrimaryThread()) {
+                return Factions.factions().wilderness();
+            }
             AbstractFactionsPlugin.instance().getLogger().warning("Found null faction (id " + this.factionId + ") for player " + this.name());
             this.resetFactionData(true);
             faction = Factions.factions().wilderness();
@@ -408,10 +414,9 @@ public abstract class MemoryFPlayer implements FPlayer {
         this.deaths = 0;
         this.mapHeight = Confs.main().map().getHeight();
 
-        Faction newFaction = Factions.factions().get(Confs.main().factions().other().getNewPlayerStartingFactionID());
-        if (newFaction != null) {
-            this.factionId = Confs.main().factions().other().getNewPlayerStartingFactionID();
-            ((MemoryFaction) newFaction).addMember(this);
+        int startingFactionId = Confs.main().factions().other().getNewPlayerStartingFactionID();
+        if (Factions.factions().get(startingFactionId) != null) {
+            this.factionId = startingFactionId;
         }
     }
 
@@ -688,6 +693,9 @@ public abstract class MemoryFPlayer implements FPlayer {
     }
 
     private void updatePower(boolean offline) {
+        if (!Bukkit.isPrimaryThread()) {
+            return;
+        }
         long now = System.currentTimeMillis();
         long millisPassed = now - this.lastPowerUpdateTime;
         if (millisPassed < 500) { // Don't need to update every single call!
@@ -1539,5 +1547,15 @@ public abstract class MemoryFPlayer implements FPlayer {
 
     public Set<String> bannedBy() {
         return bannedBy;
+    }
+
+    void bannedBy(Faction faction, boolean banned) {
+        Set<String> updated = new ObjectOpenHashSet<>(this.bannedBy);
+        if (banned) {
+            updated.add(String.valueOf(faction.id()));
+        } else {
+            updated.remove(String.valueOf(faction.id()));
+        }
+        this.bannedBy = Collections.unmodifiableSet(updated);
     }
 }

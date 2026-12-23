@@ -7,20 +7,18 @@ import com.google.gson.stream.JsonWriter;
 import dev.kitteh.factions.util.WorldTracker;
 import it.unimi.dsi.fastutil.longs.Long2IntMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 
 import java.io.IOException;
+import java.util.concurrent.ConcurrentHashMap;
 
-public class WorldTrackerAdapter extends TypeAdapter<Object2ObjectOpenHashMap<String, WorldTracker>> {
+public class WorldTrackerAdapter extends TypeAdapter<ConcurrentHashMap<String, WorldTracker>> {
     @Override
-    public void write(JsonWriter out, Object2ObjectOpenHashMap<String, WorldTracker> value) throws IOException {
+    public void write(JsonWriter out, ConcurrentHashMap<String, WorldTracker> value) throws IOException {
         FormattingStyle style = out.getFormattingStyle();
 
         out.beginObject();
 
-        var iterator = value.object2ObjectEntrySet().fastIterator();
-        while (iterator.hasNext()) {
-            var entry = iterator.next();
+        for (var entry : value.entrySet()) {
             out.name(entry.getKey());
             out.beginArray();
             out.setFormattingStyle(FormattingStyle.COMPACT);
@@ -37,8 +35,8 @@ public class WorldTrackerAdapter extends TypeAdapter<Object2ObjectOpenHashMap<St
     }
 
     @Override
-    public Object2ObjectOpenHashMap<String, WorldTracker> read(JsonReader in) throws IOException {
-        Object2ObjectOpenHashMap<String, WorldTracker> ret = new Object2ObjectOpenHashMap<>();
+    public ConcurrentHashMap<String, WorldTracker> read(JsonReader in) throws IOException {
+        ConcurrentHashMap<String, WorldTracker> ret = new ConcurrentHashMap<>();
 
         String worldName;
         Long2IntMap map;

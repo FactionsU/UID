@@ -12,6 +12,7 @@ import dev.kitteh.factions.permissible.Role;
 import dev.kitteh.factions.permissible.selector.RelationAtLeastSelector;
 import dev.kitteh.factions.permissible.selector.RoleAtLeastSelector;
 import dev.kitteh.factions.plugin.AbstractFactionsPlugin;
+import org.bukkit.Bukkit;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -34,22 +35,22 @@ public class PermissionsConfig {
     private Map<String, Map<String, Boolean>> defaultPermissions = new LinkedHashMap<>();
 
     @WipeOnReload
-    private transient Map<PermSelector, Map<String, Boolean>> defaultPermissionsMap = null;
+    private transient volatile Map<PermSelector, Map<String, Boolean>> defaultPermissionsMap = null;
 
     private List<String> defaultPermissionsOrder = new ArrayList<>();
 
     @WipeOnReload
-    private transient List<PermSelector> defaultPermissionsOrderList = null;
+    private transient volatile List<PermSelector> defaultPermissionsOrderList = null;
 
     private Map<String, Map<String, Boolean>> overridePermissions = new LinkedHashMap<>();
 
     @WipeOnReload
-    private transient Map<PermSelector, Map<String, Boolean>> overridePermissionsMap = null;
+    private transient volatile Map<PermSelector, Map<String, Boolean>> overridePermissionsMap = null;
 
     private List<String> overridePermissionsOrder = new ArrayList<>();
 
     @WipeOnReload
-    private transient List<PermSelector> overridePermissionsOrderList = null;
+    private transient volatile List<PermSelector> overridePermissionsOrderList = null;
 
     public PermissionsConfig() {
         this.defaultPermissionsOrder.add(new RoleAtLeastSelector(Role.COLEADER).serialize());
@@ -104,63 +105,86 @@ public class PermissionsConfig {
                 .build());
     }
 
+    public void cacheSelectors() {
+        this.getDefaultPermissions();
+        this.getDefaultPermissionsOrder();
+        this.getOverridePermissions();
+        this.getOverridePermissionsOrder();
+    }
+
     public List<String> getHiddenActions() {
         return hiddenActions;
     }
 
     public Map<PermSelector, Map<String, Boolean>> getDefaultPermissions() {
-        if (defaultPermissionsMap == null) {
-            defaultPermissionsMap = new LinkedHashMap<>();
+        Map<PermSelector, Map<String, Boolean>> result = defaultPermissionsMap;
+        if (result == null) {
+            result = new LinkedHashMap<>();
             for (Map.Entry<String, Map<String, Boolean>> entry : defaultPermissions.entrySet()) {
                 if (!defaultPermissionsOrder.contains(entry.getKey())) {
                     AbstractFactionsPlugin.instance().getLogger().warning("Found '" + entry.getKey() + "' in defaultPermissions but not in defaultPermissionsOrder. Ignoring.");
                     continue;
                 }
-                defaultPermissionsMap.put(PermSelectorRegistry.create(entry.getKey(), true), entry.getValue());
+                result.put(PermSelectorRegistry.create(entry.getKey(), true), entry.getValue());
+            }
+            if (Bukkit.isPrimaryThread()) {
+                defaultPermissionsMap = result;
             }
         }
-        return defaultPermissionsMap;
+        return result;
     }
 
     public List<PermSelector> getDefaultPermissionsOrder() {
-        if (defaultPermissionsOrderList == null) {
-            defaultPermissionsOrderList = new ArrayList<>();
+        List<PermSelector> result = defaultPermissionsOrderList;
+        if (result == null) {
+            result = new ArrayList<>();
             for (String selector : defaultPermissionsOrder) {
                 if (!defaultPermissions.containsKey(selector)) {
                     AbstractFactionsPlugin.instance().getLogger().warning("Found '" + selector + "' in defaultPermissionsOrder but not in defaultPermissions. Ignoring.");
                     continue;
                 }
-                defaultPermissionsOrderList.add(PermSelectorRegistry.create(selector, true));
+                result.add(PermSelectorRegistry.create(selector, true));
+            }
+            if (Bukkit.isPrimaryThread()) {
+                defaultPermissionsOrderList = result;
             }
         }
-        return defaultPermissionsOrderList;
+        return result;
     }
 
     public Map<PermSelector, Map<String, Boolean>> getOverridePermissions() {
-        if (overridePermissionsMap == null) {
-            overridePermissionsMap = new LinkedHashMap<>();
+        Map<PermSelector, Map<String, Boolean>> result = overridePermissionsMap;
+        if (result == null) {
+            result = new LinkedHashMap<>();
             for (Map.Entry<String, Map<String, Boolean>> entry : overridePermissions.entrySet()) {
                 if (!overridePermissionsOrder.contains(entry.getKey())) {
                     AbstractFactionsPlugin.instance().getLogger().warning("Found '" + entry.getKey() + "' in overridePermissions but not in overridePermissionsOrder. Ignoring.");
                     continue;
                 }
-                overridePermissionsMap.put(PermSelectorRegistry.create(entry.getKey(), true), entry.getValue());
+                result.put(PermSelectorRegistry.create(entry.getKey(), true), entry.getValue());
+            }
+            if (Bukkit.isPrimaryThread()) {
+                overridePermissionsMap = result;
             }
         }
-        return overridePermissionsMap;
+        return result;
     }
 
     public List<PermSelector> getOverridePermissionsOrder() {
-        if (overridePermissionsOrderList == null) {
-            overridePermissionsOrderList = new ArrayList<>();
+        List<PermSelector> result = overridePermissionsOrderList;
+        if (result == null) {
+            result = new ArrayList<>();
             for (String selector : overridePermissionsOrder) {
                 if (!overridePermissions.containsKey(selector)) {
                     AbstractFactionsPlugin.instance().getLogger().warning("Found '" + selector + "' in overridePermissionsOrder but not in overridePermissions. Ignoring.");
                     continue;
                 }
-                overridePermissionsOrderList.add(PermSelectorRegistry.create(selector, true));
+                result.add(PermSelectorRegistry.create(selector, true));
+            }
+            if (Bukkit.isPrimaryThread()) {
+                overridePermissionsOrderList = result;
             }
         }
-        return overridePermissionsOrderList;
+        return result;
     }
 }

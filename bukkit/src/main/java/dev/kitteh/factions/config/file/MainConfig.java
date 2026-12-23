@@ -10,6 +10,7 @@ import dev.kitteh.factions.permissible.Role;
 import dev.kitteh.factions.plugin.AbstractFactionsPlugin;
 import dev.kitteh.factions.util.MiscUtil;
 import net.kyori.adventure.text.format.TextColor;
+import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -2071,14 +2072,14 @@ public class MainConfig {
             }
 
             public Relation getDefaultRelation() {
-                if (defaultRelationRelation == null) {
-                    if (defaultRelation == null) {
-                        defaultRelationRelation = Relation.NEUTRAL;
-                    } else {
-                        defaultRelationRelation = Relation.fromString(defaultRelation);
+                Relation result = defaultRelationRelation;
+                if (result == null) {
+                    result = defaultRelation == null ? Relation.NEUTRAL : Relation.fromString(defaultRelation);
+                    if (Bukkit.isPrimaryThread()) {
+                        defaultRelationRelation = result;
                     }
                 }
-                return defaultRelationRelation;
+                return result;
             }
 
             public Role getDefaultRole() {

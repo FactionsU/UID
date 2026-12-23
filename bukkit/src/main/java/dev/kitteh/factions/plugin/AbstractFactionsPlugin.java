@@ -76,7 +76,6 @@ import dev.kitteh.factions.util.adapter.SelectorPermsAdapter;
 import dev.kitteh.factions.util.adapter.UpgradeAdapter;
 import dev.kitteh.factions.util.adapter.UpgradeVariableAdapter;
 import dev.kitteh.factions.util.adapter.WorldTrackerAdapter;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
@@ -126,6 +125,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -395,6 +395,7 @@ public abstract class AbstractFactionsPlugin extends JavaPlugin implements Facti
         int loadedClaims = Instances.BOARD.load();
         Instances.BOARD.clean();
         Instances.UNIVERSE.load();
+        Confs.perms().cacheSelectors();
         AbstractFactionsPlugin.instance().getLogger().info("Loaded " + loadedPlayers + " players in " + loadedFactions + " factions with " + loadedClaims + " claims");
 
         ContextManager.init(this);
@@ -747,7 +748,7 @@ public abstract class AbstractFactionsPlugin extends JavaPlugin implements Facti
     public GsonBuilder getGsonBuilder(boolean confNotLoaded) {
         Type mapFLocToStringSetType = new TypeToken<Map<FLocation, Set<String>>>() {
         }.getType();
-        Type worldTrackerMapType = new com.google.common.reflect.TypeToken<Object2ObjectOpenHashMap<String, WorldTracker>>() {
+        Type worldTrackerMapType = new com.google.common.reflect.TypeToken<ConcurrentHashMap<String, WorldTracker>>() {
         }.getType();
 
         GsonBuilder builder = new GsonBuilder();

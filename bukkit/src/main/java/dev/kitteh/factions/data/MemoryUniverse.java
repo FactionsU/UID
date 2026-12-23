@@ -19,10 +19,9 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 @ApiStatus.Internal
 @NullMarked
@@ -43,8 +42,8 @@ public abstract class MemoryUniverse implements Universe {
         }
 
         static class Upgrades {
-            private List<String> disabled = new ArrayList<>();
-            private Map<String, UpgradeSettings> settings = new HashMap<>();
+            private CopyOnWriteArrayList<String> disabled = new CopyOnWriteArrayList<>();
+            private ConcurrentHashMap<String, UpgradeSettings> settings = new ConcurrentHashMap<>();
         }
 
         private Grace grace = new Grace();

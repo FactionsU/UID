@@ -37,11 +37,8 @@ import dev.kitteh.factions.util.Mini;
 import dev.kitteh.factions.util.MiscUtil;
 import dev.kitteh.factions.util.WorldTracker;
 import dev.kitteh.factions.util.WorldUtil;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -82,7 +79,7 @@ public abstract class MemoryFaction implements Faction {
     public static class Permissions implements Faction.Permissions {
         @NoFinalFields
         public static class SelectorPerms implements Faction.Permissions.SelectorPerms {
-            private Map<String, Boolean> perms;
+            private volatile Map<String, Boolean> perms;
 
             public SelectorPerms() {
                 this.perms = new HashMap<>();
@@ -104,11 +101,13 @@ public abstract class MemoryFaction implements Faction {
             @Override
             public void set(String action, PermState state) {
                 action = action.toUpperCase();
+                Map<String, Boolean> updated = new HashMap<>(this.perms);
                 if (Objects.requireNonNull(state) == PermState.UNSET) {
-                    this.perms.remove(action);
+                    updated.remove(action);
                 } else {
-                    this.perms.put(action, state == PermState.ALLOW);
+                    updated.put(action, state == PermState.ALLOW);
                 }
+                this.perms = updated;
             }
 
             @Override
@@ -117,8 +116,22 @@ public abstract class MemoryFaction implements Faction {
             }
         }
 
+        private record Entry(PermSelector selector, SelectorPerms perms) {
+        }
+
         private List<PermSelector> selectorOrder = new ArrayList<>();
         private Map<PermSelector, SelectorPerms> perms = new HashMap<>();
+        private transient volatile List<Entry> entries = List.of();
+
+        private void updateEntries() {
+            List<Entry> updated = new ArrayList<>();
+            for (PermSelector selector : this.selectorOrder) {
+                if (this.perms.get(selector) instanceof SelectorPerms selectorPerms) {
+                    updated.add(new Entry(selector, selectorPerms));
+                }
+            }
+            this.entries = List.copyOf(updated);
+        }
 
         @Override
         public List<PermSelector> selectors() {
@@ -144,13 +157,16 @@ public abstract class MemoryFaction implements Faction {
             if (!this.selectorOrder.contains(selector)) {
                 this.selectorOrder.add(selector);
             }
-            return this.perms.computeIfAbsent(selector, _ -> new SelectorPerms());
+            SelectorPerms selectorPerms = this.perms.computeIfAbsent(selector, _ -> new SelectorPerms());
+            this.updateEntries();
+            return selectorPerms;
         }
 
         @Override
         public void remove(PermSelector selector) {
             this.selectorOrder.remove(selector);
             this.perms.remove(selector);
+            this.updateEntries();
         }
 
         @Override
@@ -162,6 +178,7 @@ public abstract class MemoryFaction implements Faction {
             this.selectorOrder.remove(index);
             index--;
             this.selectorOrder.add(index, selector);
+            this.updateEntries();
         }
 
         @Override
@@ -173,12 +190,14 @@ public abstract class MemoryFaction implements Faction {
             this.selectorOrder.remove(index);
             index++;
             this.selectorOrder.add(index, selector);
+            this.updateEntries();
         }
 
         @Override
         public void clear() {
             this.perms.clear();
             this.selectorOrder.clear();
+            this.updateEntries();
         }
     }
 
@@ -267,8 +286,8 @@ public abstract class MemoryFaction implements Faction {
 
     @NoFinalFields
     protected static class Zones implements Faction.Zones {
-        private Object2ObjectOpenHashMap<String, WorldTracker> worldTrackers = new Object2ObjectOpenHashMap<>();
-        private Int2ObjectOpenHashMap<Zone> zones = new Int2ObjectOpenHashMap<>();
+        private ConcurrentHashMap<String, WorldTracker> worldTrackers = new ConcurrentHashMap<>();
+        private ConcurrentHashMap<Integer, Zone> zones = new ConcurrentHashMap<>();
         private int nextId = 1;
         private transient Zone main;
         private transient MemoryFaction faction;
@@ -287,10 +306,13 @@ public abstract class MemoryFaction implements Faction {
                     main.greeting = Confs.main().factions().other().getDefaultGreeting();
                     this.zones.put(0, this.main);
                 }
-                this.zones.defaultReturnValue(this.main);
             }
             for (Zone zone : this.zones.values()) {
                 zone.faction = faction;
+                if (zone.perms == null) {
+                    zone.perms = new Permissions();
+                }
+                zone.perms.updateEntries();
             }
             this.worldTrackers.forEach((_, wt) -> {
                 IntList tracked = new IntArrayList(wt.ids());
@@ -328,13 +350,8 @@ public abstract class MemoryFaction implements Faction {
         @Override
         public Zone get(FLocation fLocation) {
             WorldTracker tracker = this.worldTrackers.get(fLocation.worldName());
-            int id;
             //noinspection ConstantValue
-            if (tracker == null || (id = tracker.idAt(fLocation)) == WorldTracker.NO_MATCH) {
-                return this.main();
-            }
-
-            return this.zones.get(id);
+            return tracker == null ? this.main : this.zones.getOrDefault(tracker.idAt(fLocation), this.main);
         }
 
         @Override
@@ -416,12 +433,12 @@ public abstract class MemoryFaction implements Faction {
     protected long shieldEnd;
     protected long shieldCooldownEnd;
     protected @Nullable LocalTime shieldDailyScheduleTime;
-    protected Object2IntOpenHashMap<String> upgrades = new Object2IntOpenHashMap<>();
+    protected ConcurrentHashMap<String, Integer> upgrades = new ConcurrentHashMap<>();
     protected MemoryFaction.Permissions perms = new MemoryFaction.Permissions();
     protected Zones zones = new Zones(this);
 
     protected transient long lastPlayerLoggedOffTime;
-    protected transient Set<FPlayer> fplayers = new HashSet<>();
+    protected transient Set<FPlayer> fplayers = ConcurrentHashMap.newKeySet();
     protected transient @Nullable OfflinePlayer offlinePlayer;
     private transient boolean removed = false;
     private transient boolean updatingMemberPower = false;
@@ -429,11 +446,11 @@ public abstract class MemoryFaction implements Faction {
 
     @SuppressWarnings("ConstantValue")
     public void cleanupDeserialization() {
-        this.fplayers = new HashSet<>();
+        this.fplayers = ConcurrentHashMap.newKeySet();
         this.offlinePlayer = null;
         this.asOfflinePlayer();
         if (this.upgrades == null) {
-            this.upgrades = new Object2IntOpenHashMap<>();
+            this.upgrades = new ConcurrentHashMap<>();
         }
         if (this.maxVaults != null && Universe.universe().isUpgradeEnabled(Upgrades.VAULTS)) {
             int target = this.maxVaults;
@@ -458,6 +475,7 @@ public abstract class MemoryFaction implements Faction {
         if (this.perms == null || !this.isNormal()) {
             this.resetPerms();
         }
+        this.perms.updateEntries();
         if (this.invitations == null) {
             this.invitations = new HashMap<>();
         }
@@ -628,13 +646,13 @@ public abstract class MemoryFaction implements Faction {
     public void ban(FPlayer target, FPlayer banner) {
         BanInfo info = new BanInfo(banner.uniqueId(), target.uniqueId(), System.currentTimeMillis());
         this.bans.add(info);
-        ((MemoryFPlayer) target).bannedBy.add(String.valueOf(this.id));
+        ((MemoryFPlayer) target).bannedBy(this, true);
     }
 
     @Override
     public void unban(FPlayer target) {
         bans.removeIf(banInfo -> banInfo.banned().equals(target.uniqueId()));
-        ((MemoryFPlayer) target).bannedBy.remove(String.valueOf(this.id));
+        ((MemoryFPlayer) target).bannedBy(this, false);
     }
 
     @Override
@@ -655,8 +673,7 @@ public abstract class MemoryFaction implements Faction {
 
     @Override
     public void clearBans() {
-        String str = String.valueOf(this.id);
-        this.bans.stream().map(BanInfo::banned).map(FPlayers.fPlayers()::get).forEach(fp -> ((MemoryFPlayer) fp).bannedBy.remove(str));
+        this.bans.stream().map(BanInfo::banned).map(FPlayers.fPlayers()::get).forEach(fp -> ((MemoryFPlayer) fp).bannedBy(this, false));
         this.bans.clear();
     }
 
@@ -855,10 +872,10 @@ public abstract class MemoryFaction implements Faction {
 
     private @Nullable Boolean hasOverrideAccess(Selectable selectable, PermissibleAction permissibleAction) {
         PermissionsConfig permConf = Confs.perms();
+        Map<PermSelector, Map<String, Boolean>> overrides = permConf.getOverridePermissions();
         List<PermSelector> priority = permConf.getOverridePermissionsOrder().stream().filter(s -> s.test(selectable, this)).toList();
         for (PermSelector selector : priority) {
-            Boolean bool = permConf.getOverridePermissions().get(selector).get(permissibleAction.name());
-            if (bool != null) {
+            if (overrides.get(selector) instanceof Map<String, Boolean> perms && perms.get(permissibleAction.name()) instanceof Boolean bool) {
                 return bool;
             }
         }
@@ -866,12 +883,9 @@ public abstract class MemoryFaction implements Faction {
     }
 
     private @Nullable Boolean hasAccess(Selectable selectable, PermissibleAction permissibleAction, Permissions permissions) {
-        for (PermSelector selector : permissions.selectorOrder) {
-            if (selector.test(selectable, this)) {
-                Permissions.SelectorPerms perm = permissions.perms.get(selector);
-                if (perm.perms.get(permissibleAction.name()) instanceof Boolean bool) {
-                    return bool;
-                }
+        for (Permissions.Entry entry : permissions.entries) {
+            if (entry.selector().test(selectable, this) && entry.perms().perms.get(permissibleAction.name()) instanceof Boolean bool) {
+                return bool;
             }
         }
         return null;
@@ -883,9 +897,11 @@ public abstract class MemoryFaction implements Faction {
     }
 
     public void resetPerms() {
-        this.perms.clear();
+        this.perms.selectorOrder.clear();
+        this.perms.perms.clear();
 
         if (!this.isNormal()) {
+            this.perms.updateEntries();
             return;
         }
 
@@ -894,6 +910,7 @@ public abstract class MemoryFaction implements Faction {
             this.perms.selectorOrder.add(selector);
             this.perms.perms.put(selector, new Permissions.SelectorPerms(new HashMap<>(permConf.getDefaultPermissions().get(selector))));
         }
+        this.perms.updateEntries();
     }
 
     @Override
@@ -1013,8 +1030,9 @@ public abstract class MemoryFaction implements Faction {
 
     @Override
     public Relation relationWish(Faction otherFaction) {
-        if (this.relationWish.containsKey(otherFaction.id())) {
-            return this.relationWish.get(otherFaction.id());
+        Relation relation = this.relationWish.get(otherFaction.id());
+        if (relation != null) {
+            return relation;
         }
         return Confs.main().factions().other().getDefaultRelation();
     }
@@ -1074,7 +1092,7 @@ public abstract class MemoryFaction implements Faction {
 
     @Override
     public double powerExact() {
-        if (this.permanentPower == null && !this.updatingMemberPower) {
+        if (this.permanentPower == null && !this.updatingMemberPower && Bukkit.isPrimaryThread()) {
             // Update members as one batch, then check for a raidability change once instead of once per member.
             int start = (int) Math.round(this.storedPowerExact());
             this.updatingMemberPower = true;
