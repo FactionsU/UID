@@ -28,8 +28,16 @@ public abstract class AbstractRelationSelector extends AbstractSelector {
         private final Function<Relation, PermSelector> function;
 
         public RelationDescriptor(String name, Supplier<String> displayName, Function<Relation, PermSelector> function) {
-            super(name, displayName, input -> function.apply(Relation.fromString(input)));
+            super(name, displayName, input -> function.apply(parse(input)));
             this.function = function;
+        }
+
+        private static Relation parse(String input) {
+            Relation relation = Relation.fromString(input);
+            if (relation == Relation.NEUTRAL && !input.equalsIgnoreCase(Relation.NEUTRAL.name()) && !input.equalsIgnoreCase(Relation.NEUTRAL.translation())) {
+                throw new IllegalArgumentException("Unknown relation");
+            }
+            return relation;
         }
 
         @Override
