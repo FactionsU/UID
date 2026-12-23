@@ -87,10 +87,12 @@ public class FTeamWrapper {
         FTeamWrapper wrapper = wrappers.get(faction);
         Set<FPlayer> factionMembers = faction.members();
 
-        if (wrapper != null && Factions.factions().get(faction.id()) == null) {
+        if (Factions.factions().get(faction.id()) == null) {
             // Faction was disbanded
-            wrapper.unregister();
-            wrappers.remove(faction);
+            if (wrapper != null) {
+                wrapper.unregister();
+                wrappers.remove(faction);
+            }
             return;
         }
 
