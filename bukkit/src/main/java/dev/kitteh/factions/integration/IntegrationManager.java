@@ -135,7 +135,7 @@ public class IntegrationManager implements Listener {
                     if (integration.startup().apply(plug)) {
                         this.integrationsEnabled.add(integration);
                     }
-                } catch (Exception e) {
+                } catch (Exception | LinkageError e) {
                     plugin.getLogger().log(Level.WARNING, "Failed to start " + integration.pluginName() + " integration", e);
                 }
             }
