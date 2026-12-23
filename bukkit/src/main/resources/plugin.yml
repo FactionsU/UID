@@ -145,6 +145,8 @@ permissions:
     description: confirm a big change
   factions.create:
     description: create a new faction
+  factions.defaultrank:
+    description: set the rank new members of your faction get
   factions.deinvite:
     description: remove a pending invitation
   factions.description:
@@ -195,6 +197,8 @@ permissions:
     description: withdraw money from your faction bank
   factions.money.withdraw.any:
     description: withdraw money from your factions other than your own
+  factions.money.modify:
+    description: modify any faction's bank balance
   factions.money.f2f:
     description: transfer money from faction to faction
   factions.money.f2p:
@@ -232,6 +236,8 @@ permissions:
     description: designate a faction as exempt from rent
   factions.stuck:
     description: teleports player outside a faction
+  factions.status:
+    description: show the status of your faction's members
   factions.power:
     description: show player power info
   factions.power.any:
@@ -280,6 +286,8 @@ permissions:
     description: access your faction warps
   factions.dtr:
     description: view your faction's DTR
+  factions.dtr.any:
+    description: view other factions' DTR
   factions.modifydtr:
     description: modify other factions' DTR
   factions.modifypower:
@@ -300,6 +308,14 @@ permissions:
     description: Allow use of /f fly
   factions.fly.auto:
     description: Allow use of /f fly auto
+  factions.fly.wilderness:
+    description: Allow faction flight in the wilderness
+  factions.fly.safezone:
+    description: Allow faction flight in safe zones
+  factions.fly.warzone:
+    description: Allow faction flight in war zones
+  factions.fly.trails:
+    description: Allow use of /f fly trails. Each effect also needs factions.fly.trails.<effect>
   factions.near:
     description: Allow use of /f near to show nearby faction members
   factions.updates:
@@ -322,6 +338,8 @@ permissions:
     description: Modify a faction's TNT bank
   factions.coords:
     description: Send coordinates to your teammates
+  factions.warmups.exempt:
+    description: Skip the warmup of teleports and flight
   factions.listclaims:
     description: List claims
   factions.listclaims.other:
