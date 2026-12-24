@@ -4837,7 +4837,7 @@ public class TranslationsConfig {
             }
 
             @Comment("Supports <player>")
-            private String format = "<info><player> Power: <focus><player:power></focus> Last Seen: <player:last_seen>";
+            private String format = "<info><player> <fuuid:if_power>Power: <focus><player:power></focus> </fuuid:if_power>Last Seen: <player:last_seen>";
 
             public String getFormat() {
                 return format;
