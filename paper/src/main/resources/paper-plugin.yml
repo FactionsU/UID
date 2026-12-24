@@ -121,6 +121,7 @@ permissions:
       factions.description: true
       factions.disband: true
       factions.dtr: true
+      factions.dtr.any: true
       factions.dues: true
       factions.grace.view: true
       factions.home: true
