@@ -84,6 +84,7 @@ public class WorldTracker {
         this.worldName = worldName;
     }
 
+    @SuppressWarnings("this-escape")
     public WorldTracker(String worldName, Long2IntMap chunkToID) {
         this(worldName);
         for (Long2IntMap.Entry entry : chunkToID.long2IntEntrySet()) {
