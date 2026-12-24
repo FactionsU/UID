@@ -1519,6 +1519,8 @@ public class TranslationsConfig {
                     };
                     private String invalidNumber = "That is not a valid number.";
                     private String invalidEquation = "That equation could not be parsed.";
+                    @Comment("Supports <target>, <level>")
+                    private String equationNoValue = "The equation for '<target>' has no value at level <level>.";
                     @Comment("Supports <limit>")
                     private String mapLimitExceeded = "Max level is too high for a per-level map (limit <limit>). Use an equation.";
 
@@ -1536,6 +1538,10 @@ public class TranslationsConfig {
 
                     public String getInvalidEquation() {
                         return invalidEquation;
+                    }
+
+                    public String getEquationNoValue() {
+                        return equationNoValue;
                     }
 
                     public String getMapLimitExceeded() {

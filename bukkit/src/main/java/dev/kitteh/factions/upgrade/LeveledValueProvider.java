@@ -49,6 +49,20 @@ public sealed interface LeveledValueProvider permits LeveledValueProvider.Equati
             }
         }
 
+        /// Tests if this equation can be evaluated at a given level. Where it can't, {@link #get(int)} gives zero.
+        ///
+        /// @param level level to test
+        /// @return true if there is a value at the level
+        @ApiStatus.AvailableSince("4.7.3")
+        public boolean hasValueAt(int level) {
+            try {
+                this.expression.copy().with("level", level).evaluate();
+                return true;
+            } catch (RuntimeException | EvaluationException | ParseException e) {
+                return false;
+            }
+        }
+
         @Override
         public BigDecimal get(int level) {
             try {

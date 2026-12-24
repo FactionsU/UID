@@ -48,6 +48,7 @@ import java.util.function.Supplier;
 public class CmdAdminUpgrades implements Cmd {
     // Should really be equation by this point...
     private static final int ARBITRARY_MAP_LIMIT = 50;
+    private static final int EQUATION_CHECK_LIMIT = 1000;
 
     private final Map<UUID, Draft> drafts = new ConcurrentHashMap<>();
 
@@ -345,6 +346,11 @@ public class CmdAdminUpgrades implements Cmd {
                                         return;
                                     }
                                     String trimmed = expr.trim();
+                                    String problem = equationProblem(LeveledValueProvider.Equation.of(trimmed), targetName, draftSettings.maxLevel);
+                                    if (problem != null) {
+                                        aud.showDialog(this.error(problem, () -> this.equationMenu(aud, upgrade, variable)));
+                                        return;
+                                    }
                                     if (!draftProvider.equation || !draftProvider.expression.equals(trimmed)) {
                                         draftSettings.settingsDirty = true;
                                     }
@@ -580,10 +586,14 @@ public class CmdAdminUpgrades implements Cmd {
         // Validate everything before applying anything, so a flaw cannot leave a partial apply.
         for (DraftSettings draftSettings : changed) {
             if (draftSettings.settingsDirty) {
+                String problem;
                 try {
-                    draftSettings.toSettings();
+                    problem = equationProblem(draftSettings.toSettings());
                 } catch (IllegalArgumentException e) {
-                    return this.error(draftSettings.upgrade.name() + ": " + e.getMessage(), () -> this.reviewMenu(audience));
+                    problem = e.getMessage();
+                }
+                if (problem != null) {
+                    return this.error(draftSettings.upgrade.name() + ": " + problem, () -> this.reviewMenu(audience));
                 }
             }
         }
@@ -611,6 +621,27 @@ public class CmdAdminUpgrades implements Cmd {
                         .body(Dialogue.body(tl.applied().getBody(), Placeholder.unparsed("count", String.valueOf(finalCount))))
                         .build())
                 .type(DialogType.notice(ActionButton.builder(Mini.parse(tl.general().getDone())).build())));
+    }
+
+    private static String equationProblem(UpgradeSettings settings) {
+        String problem = equationProblem(settings.costProvider(), tl().general().getCostLabel(), settings.maxLevel());
+        for (UpgradeVariable variable : settings.upgrade().variables()) {
+            if (problem == null) {
+                problem = equationProblem(settings.variableProvider(variable), variable.name(), settings.maxLevel());
+            }
+        }
+        return problem;
+    }
+
+    private static String equationProblem(LeveledValueProvider provider, String target, int maxLevel) {
+        if (provider instanceof LeveledValueProvider.Equation equation) {
+            for (int level = 1; level <= Math.min(maxLevel, EQUATION_CHECK_LIMIT); level++) {
+                if (!equation.hasValueAt(level)) {
+                    return tl().error().getEquationNoValue().replace("<target>", target).replace("<level>", String.valueOf(level));
+                }
+            }
+        }
+        return null;
     }
 
     private Dialog error(String reason, Supplier<Dialog> back) {
