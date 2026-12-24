@@ -78,14 +78,14 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 tasks.processResources {
+    val props = mapOf(
+        "version" to project.version,
+        "adv" to libs.versions.adventure.get(),
+        "apiversion" to libs.versions.apiversion.get()
+    )
+    inputs.properties(props)
     filesMatching("plugin.yml") {
-        expand(
-            mapOf(
-                "version" to project.version,
-                "adv" to libs.versions.adventure.get(),
-                "apiversion" to libs.versions.apiversion.get()
-            )
-        )
+        expand(props)
     }
 }
 

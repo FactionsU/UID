@@ -78,13 +78,13 @@ tasks.runServer {
 }
 
 tasks.processResources {
+    val props = mapOf(
+        "version" to project.version,
+        "apiversion" to libs.versions.apiversion.get()
+    )
+    inputs.properties(props)
     filesMatching("paper-plugin.yml") {
-        expand(
-            mapOf(
-                "version" to project.version,
-                "apiversion" to libs.versions.apiversion.get()
-            )
-        )
+        expand(props)
     }
 }
 
