@@ -116,7 +116,7 @@ public class PapiExpansion extends PlaceholderExpansion implements Relational {
             case "grace_status" -> {
                 Duration remaining = Universe.universe().graceRemaining();
                 if (remaining.isZero()) {
-                    yield Confs.tl().commands().grace().getNotSet();
+                    yield Mini.toLegacy(Mini.parse(Confs.tl().commands().grace().getNotSet()));
                 } else {
                     yield Mini.toLegacy(Mini.parse(Confs.tl().commands().grace().getActive(),
                             Placeholder.unparsed("duration", MiscUtil.durationString(remaining))));
