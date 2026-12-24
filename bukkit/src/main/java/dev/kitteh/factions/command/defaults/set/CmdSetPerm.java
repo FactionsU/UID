@@ -225,7 +225,7 @@ public class CmdSetPerm implements Cmd {
                     selector = descriptor.create("");
                     break glass;
                 }
-                Map<String, String> options = descriptor.options(faction);
+                Map<String, String> options = descriptor.options(faction, permissions);
                 if (descriptor.instructions() instanceof String instructions) {
                     sender.sendMessage(Component.text(instructions));
                     sender.sendRichMessage(this.firstCmdBit.apply(context) + tl.add().getAliases().getFirst() + " \"" + descriptor.name() + ':' + tl.add().getSelectorOptionHere() + "\"");

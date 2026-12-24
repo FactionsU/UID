@@ -42,8 +42,13 @@ public abstract class AbstractRelationSelector extends AbstractSelector {
 
         @Override
         public Map<String, String> options(Faction faction) {
+            return this.options(faction, faction.permissions());
+        }
+
+        @Override
+        public Map<String, String> options(Faction faction, Faction.Permissions permissions) {
             List<PermSelector> available = new ArrayList<>(relationSelectors == null ? (relationSelectors = Arrays.stream(Relation.values()).map(function).collect(Collectors.toList())) : relationSelectors);
-            available.removeAll(faction.permissions().selectors());
+            available.removeAll(permissions.selectors());
 
             Map<String, String> map = new LinkedHashMap<>();
 

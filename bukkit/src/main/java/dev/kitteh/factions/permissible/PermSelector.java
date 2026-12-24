@@ -46,6 +46,18 @@ public interface PermSelector {
             return null;
         }
 
+        /// Gets the options that the given permissions don't have yet, if
+        /// there's a reasonable number of choices that can be generated in
+        /// advance. Default is the faction's options.
+        ///
+        /// @param faction     faction for context
+        /// @param permissions permissions being edited, such as a zone's
+        /// @return map as described in {@link #options(Faction)}
+        @ApiStatus.AvailableSince("4.7.3")
+        default @Nullable Map<String, String> options(Faction faction, Faction.Permissions permissions) {
+            return this.options(faction);
+        }
+
         /// True if accepts empty. Only default is the AllSelector.
         ///
         /// @return true if this type doesn't need a value
