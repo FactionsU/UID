@@ -8,6 +8,8 @@ import dev.kitteh.factions.config.Confs;
 import dev.kitteh.factions.tagresolver.FactionResolver;
 import dev.kitteh.factions.util.Permission;
 import dev.kitteh.factions.util.TriConsumer;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.CommandManager;
@@ -29,6 +31,19 @@ public class CmdLink implements Cmd {
     private void handle(CommandContext<Sender> context) {
         var tl = Confs.tl().commands().link();
         FPlayer sender = ((Sender.Player) context.sender()).fPlayer();
-        sender.sendRichMessage(tl.getShow(), FactionResolver.of(sender.faction()), Placeholder.unparsed("url", sender.faction().link()));
+        String link = sender.faction().link();
+        sender.sendRichMessage(tl.getShow(), FactionResolver.of(sender.faction()), Placeholder.component("url", clickable(link)));
+    }
+
+    private static Component clickable(String link) {
+        Component text = Component.text(link);
+        if (!link.matches("^https?://.+")) {
+            return text;
+        }
+        try {
+            return text.clickEvent(ClickEvent.openUrl(link));
+        } catch (IllegalArgumentException _) {
+            return text;
+        }
     }
 }
