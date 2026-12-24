@@ -543,11 +543,7 @@ public class Econ {
     private static DecimalFormat format = new DecimalFormat("###,###.###");
 
     public static String getFriendlyBalance(FPlayer player) {
-        OfflinePlayer p;
-        if ((p = player.asPlayer()) == null) {
-            return "0";
-        }
-        return format.format(getBalance(p));
+        return format.format(getBalance(player));
     }
 
     public static boolean setBalance(Participator ep, double amount) {

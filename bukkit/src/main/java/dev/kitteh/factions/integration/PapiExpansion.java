@@ -131,7 +131,7 @@ public class PapiExpansion extends PlaceholderExpansion implements Relational {
                 String humanized = DurationFormatUtils.formatDurationWords(System.currentTimeMillis() - fPlayer.lastLogin(), true, true) + misc.getLastSeenSuffix();
                 yield fPlayer.isOnline() ? ChatColor.GREEN + misc.getOnline() : (System.currentTimeMillis() - fPlayer.lastLogin() < 432000000 ? ChatColor.YELLOW + humanized : ChatColor.RED + humanized);
             }
-            case "player_balance" -> Econ.isSetup() ? Econ.getFriendlyBalance(fPlayer) : Confs.tl().economy().transfer().getOff().replace("<amount>", "balance");
+            case "player_balance" -> Econ.isSetup() ? Econ.getFriendlyBalance(fPlayer) : Mini.toLegacy(Mini.parse(Confs.tl().economy().transfer().getOff(), Placeholder.unparsed("thing", "balance")));
             case "player_power" -> String.valueOf(fPlayer.powerRounded());
             case "player_maxpower" -> String.valueOf(fPlayer.powerMaxRounded());
             case "player_kills" -> String.valueOf(fPlayer.kills());
