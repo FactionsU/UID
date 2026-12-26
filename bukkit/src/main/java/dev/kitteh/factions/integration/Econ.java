@@ -9,6 +9,7 @@ import dev.kitteh.factions.Factions;
 import dev.kitteh.factions.Participator;
 import dev.kitteh.factions.command.defaults.top.TopMoneyCache;
 import dev.kitteh.factions.config.Confs;
+import dev.kitteh.factions.event.FactionMoneyTransferEvent;
 import dev.kitteh.factions.permissible.PermissibleActions;
 import dev.kitteh.factions.plugin.AbstractFactionsPlugin;
 import dev.kitteh.factions.util.ComponentDispatcher;
@@ -317,6 +318,9 @@ public class Econ {
 
         if (withdraw(fromAcc, amount)) {
             if (deposit(toAcc, amount)) {
+                if (from instanceof Faction || to instanceof Faction) {
+                    Bukkit.getPluginManager().callEvent(new FactionMoneyTransferEvent(invoker, from, to, amount));
+                }
                 if (notify) {
                     sendTransferInfo(invoker, from, to, amount);
                 }
