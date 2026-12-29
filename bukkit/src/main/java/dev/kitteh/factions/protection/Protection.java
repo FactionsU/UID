@@ -162,7 +162,6 @@ public final class Protection {
 
     public static boolean denyExplode(@Nullable Entity boomer, FLocation location) {
         Faction faction = location.faction();
-        boolean online = faction.hasMembersOnline();
         MainConfig.Factions.Protection protection = Confs.main().factions().protection();
         if (faction.noExplosionsInTerritory() || (faction.isPeaceful() && Confs.main().factions().specialCase().isPeacefulTerritoryDisableBoom())) {
             // faction is peaceful and has explosions set to disabled
@@ -174,35 +173,35 @@ public final class Protection {
         }
 
         if (boomer instanceof Creeper) {
-            return testFactionType(faction, online,
+            return testFactionType(faction,
                     protection.isTerritoryBlockCreepers(),
                     protection.isTerritoryBlockCreepersWhenOffline(),
                     protection.isWildernessBlockCreepers(),
                     true,
                     protection.isWarZoneBlockCreepers());
         } else if (boomer instanceof AbstractWindCharge) {
-            return testFactionType(faction, online,
+            return testFactionType(faction,
                     protection.isTerritoryBlockWindCharge(),
                     protection.isTerritoryBlockWindChargeWhenOffline(),
                     protection.isWildernessBlockWindCharge(),
                     protection.isSafeZoneBlockWindCharge(),
                     protection.isWarZoneBlockWindCharge());
         } else if (boomer instanceof Fireball || boomer instanceof Wither) {
-            return testFactionType(faction, online,
+            return testFactionType(faction,
                     protection.isTerritoryBlockFireballs(),
                     protection.isTerritoryBlockFireballsWhenOffline(),
                     protection.isWildernessBlockFireballs(),
                     true,
                     protection.isWarZoneBlockFireballs());
         } else if (boomer instanceof TNTPrimed || boomer instanceof ExplosiveMinecart) {
-            return testFactionType(faction, online,
+            return testFactionType(faction,
                     protection.isTerritoryBlockTNT(),
                     protection.isTerritoryBlockTNTWhenOffline(),
                     protection.isWildernessBlockTNT(),
                     protection.isSafeZoneBlockTNT(),
                     protection.isWarZoneBlockTNT());
         } else {
-            return testFactionType(faction, online,
+            return testFactionType(faction,
                     protection.isTerritoryBlockOtherExplosions(),
                     protection.isTerritoryBlockOtherExplosionsWhenOffline(),
                     protection.isWildernessBlockOtherExplosions(),
@@ -211,7 +210,7 @@ public final class Protection {
         }
     }
 
-    private static boolean testFactionType(Faction faction, boolean online, boolean ifNormal, boolean ifNormalOffline, boolean ifWilderness, boolean ifSafeZone, boolean ifWarZone) {
+    private static boolean testFactionType(Faction faction, boolean ifNormal, boolean ifNormalOffline, boolean ifWilderness, boolean ifSafeZone, boolean ifWarZone) {
         if (faction.isWilderness()) {
             return ifWilderness;
         } else if (faction.isSafeZone()) {
@@ -219,7 +218,12 @@ public final class Protection {
         } else if (faction.isWarZone()) {
             return ifWarZone;
         }
-        return online ? ifNormal : ifNormalOffline;
+        return onlineOrOffline(faction, ifNormal, ifNormalOffline);
+    }
+
+    // Only looks for online members when the answer depends on it
+    private static boolean onlineOrOffline(Faction faction, boolean ifOnline, boolean ifOffline) {
+        return ifOnline == ifOffline ? ifOnline : faction.hasMembersOnline() ? ifOnline : ifOffline;
     }
 
     @Deprecated(forRemoval = true, since = "4.5.0")
@@ -365,16 +369,10 @@ public final class Protection {
             return false;
         }
 
-        if (checkDenyList) {
-            if (otherFaction.hasMembersOnline()) {
-                if (!facConf.protection().getTerritoryDenyUsageMaterials().contains(material)) {
-                    return false; // Item isn't one we're preventing for online factions.
-                }
-            } else {
-                if (!facConf.protection().getTerritoryDenyUsageMaterialsWhenOffline().contains(material)) {
-                    return false; // Item isn't one we're preventing for offline factions.
-                }
-            }
+        if (checkDenyList && !onlineOrOffline(otherFaction,
+                facConf.protection().getTerritoryDenyUsageMaterials().contains(material),
+                facConf.protection().getTerritoryDenyUsageMaterialsWhenOffline().contains(material))) {
+            return false; // Item isn't one we're preventing for this faction right now.
         }
 
         if (otherFaction.isWilderness()) {
